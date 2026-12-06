@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>স্টুডেন্ট পড়া, পরীক্ষা ও টিউশন ট্র্যাকার</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
@@ -62,16 +64,50 @@
     .calendar-cell:active {
       transform: scale(0.96);
     }
+    #appSplashScreen {
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #appSplashScreen.splash-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
 
-  <!-- Top Navigation Header with Compact + Student Trigger -->
+  <!-- ========================================================= -->
+  <!-- IN-APP SPLASH SCREEN                                      -->
+  <!-- ========================================================= -->
+  <div id="appSplashScreen" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-between py-12 px-6">
+    <div></div>
+    <div class="flex flex-col items-center text-center">
+      <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-white shadow-xl border border-slate-100 p-2 flex items-center justify-center mb-5">
+        <img src="logo.png" alt="Student Tracker Logo" class="w-full h-full object-contain rounded-2xl" />
+      </div>
+      <h2 class="text-xl sm:text-2xl font-bold text-slate-900">স্টুডেন্ট ট্র্যাকার</h2>
+      <p class="text-xs sm:text-sm text-emerald-700 font-semibold mt-1">পড়া, পরীক্ষা, উপস্থিতি ও টিউশন হিসাব</p>
+      <div class="mt-6 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-bounce"></span>
+        <span class="w-2 h-2 rounded-full bg-amber-500 animate-bounce [animation-delay:0.15s]"></span>
+        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-bounce [animation-delay:0.3s]"></span>
+      </div>
+    </div>
+
+    <div class="text-center border-t border-slate-100 pt-4 w-full max-w-xs">
+      <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Developed by</p>
+      <p class="text-sm font-bold text-slate-800 mt-0.5">FAHIM HASAN</p>
+      <p class="text-xs font-semibold text-emerald-700">KUET EEE 17, 1703068</p>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header with Logo on Top-Left & Compact + Student Trigger -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Top-Left App Logo + Title -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
-          <i class="fa-solid fa-graduation-cap text-base sm:text-lg"></i>
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white border border-slate-200/80 shadow-xs p-1 flex items-center justify-center shrink-0 overflow-hidden">
+          <img src="logo.png" alt="Logo" class="w-full h-full object-contain rounded-lg" />
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">স্টুডেন্ট ট্র্যাকার</h1>
@@ -90,7 +126,7 @@
         <button 
           id="toggleAddStudentDropdownBtn" 
           type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-bold shadow-sm shadow-indigo-200 transition cursor-pointer"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white text-xs sm:text-sm font-bold shadow-sm shadow-emerald-200 transition cursor-pointer"
         >
           <i class="fa-solid fa-user-plus text-xs"></i>
           <span>+ স্টুডেন্ট</span>
@@ -104,7 +140,7 @@
         >
           <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
             <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+              <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs">
                 <i class="fa-solid fa-user-plus"></i>
               </span>
               <h3 class="text-sm font-bold text-slate-800">নতুন স্টুডেন্ট যোগ করুন</h3>
@@ -122,7 +158,7 @@
                 id="studentNameInput" 
                 placeholder="যেমন: তানভীর আহমেদ" 
                 required
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 transition"
               />
             </div>
 
@@ -131,7 +167,7 @@
                 <label for="studentClassSelect" class="block text-xs font-semibold text-slate-600 mb-1">কোন শ্রেণি</label>
                 <select 
                   id="studentClassSelect" 
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 transition"
                 >
                   <option value="SSC">SSC (৯ম-১০ম)</option>
                   <option value="HSC">HSC (১১শ-১২শ)</option>
@@ -146,14 +182,14 @@
                   min="0"
                   step="50"
                   required
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 transition"
                 />
               </div>
             </div>
 
             <button 
               type="submit" 
-              class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <i class="fa-solid fa-check"></i>
               <span>সেভ করুন</span>
@@ -164,7 +200,7 @@
     </div>
   </header>
 
-  <!-- Main Content Container (Ordered Strictly as Requested) -->
+  <!-- Main Content Container -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
     <!-- ========================================================= -->
@@ -173,7 +209,7 @@
     <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5">
       <div class="flex items-center justify-between mb-2.5">
         <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
+          <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-sm">
             <i class="fa-solid fa-users"></i>
           </div>
           <h2 class="text-sm sm:text-base font-bold text-slate-800">স্টুডেন্ট নির্বাচন করুন</h2>
@@ -185,7 +221,7 @@
         <div class="relative flex-1">
           <select 
             id="activeStudentDropdown" 
-            class="w-full pl-3.5 pr-9 py-2.5 rounded-xl border border-slate-300 bg-slate-50/40 hover:bg-white text-sm sm:text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition appearance-none cursor-pointer"
+            class="w-full pl-3.5 pr-9 py-2.5 rounded-xl border border-slate-300 bg-slate-50/40 hover:bg-white text-sm sm:text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition appearance-none cursor-pointer"
           >
             <option value="">-- কোনো স্টুডেন্ট নেই --</option>
           </select>
@@ -205,10 +241,10 @@
       </div>
     </section>
 
-    <!-- Empty State (Shown when no student exists) -->
+    <!-- Empty State -->
     <div id="emptyStateContainer" class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
-      <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3 text-2xl">
-        <i class="fa-solid fa-user-graduate"></i>
+      <div class="w-16 h-16 rounded-2xl bg-emerald-50 p-2 flex items-center justify-center mx-auto mb-3 border border-emerald-100">
+        <img src="logo.png" alt="Logo" class="w-full h-full object-contain rounded-xl" />
       </div>
       <h3 class="text-base sm:text-lg font-bold text-slate-800 mb-1">এখনো কোনো স্টুডেন্ট যুক্ত করা হয়নি</h3>
       <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
@@ -222,34 +258,32 @@
       <!-- ========================================================= -->
       <!-- STEP 2: STUDENT DASHBOARD BANNER (স্টুডেন্ট ড্যাশবোর্ড)     -->
       <!-- ========================================================= -->
-      <section class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-5 text-white shadow-md space-y-4">
+      <section class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 rounded-2xl p-5 text-white shadow-md space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-3.5">
-            <div id="studentAvatar" class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 flex items-center justify-center text-xl font-bold text-white shrink-0">
+            <div id="studentAvatar" class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 flex items-center justify-center text-xl font-bold text-amber-300 shrink-0">
               আ
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <h2 id="activeStudentNameDisplay" class="text-lg sm:text-xl font-bold tracking-tight">স্টুডেন্টের নাম</h2>
-                <span id="activeStudentClassBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/30 border border-indigo-400/40 text-indigo-100">
+                <span id="activeStudentClassBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/30 border border-emerald-400/40 text-emerald-100">
                   HSC বিজ্ঞান
                 </span>
               </div>
               <div class="flex items-center gap-2 mt-1 text-xs text-slate-300">
                 <span>নির্ধারিত মাসিক বেতন: <strong id="bannerMonthlyFeeDisplay" class="text-amber-300">৳ ০</strong></span>
-                <button id="editFeeQuickBtn" type="button" class="text-[11px] underline text-indigo-300 hover:text-white cursor-pointer">(পরিবর্তন)</button>
+                <button id="editFeeQuickBtn" type="button" class="text-[11px] underline text-emerald-300 hover:text-white cursor-pointer">(পরিবর্তন)</button>
               </div>
             </div>
           </div>
 
-          <!-- Jump to Money Receipt Quick Pill -->
-          <a href="#tuitionSection" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-xs font-bold transition">
+          <a href="#tuitionSection" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
             <i class="fa-solid fa-receipt"></i>
             <span>মানি রিসিট ও হিসাব দেখুন</span>
           </a>
         </div>
 
-        <!-- 4 Summary Stat Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div class="p-3 rounded-xl bg-white/10 border border-white/10">
             <p class="text-[11px] text-slate-300">এই মাসে পড়ানো</p>
@@ -278,7 +312,7 @@
       <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
         <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm font-bold shadow-xs">
+            <span class="w-8 h-8 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-sm font-bold shadow-xs">
               <i class="fa-solid fa-calendar-days"></i>
             </span>
             <div>
@@ -300,7 +334,6 @@
         </div>
 
         <div class="p-4 sm:p-5 space-y-4">
-          <!-- Calendar Month Controls -->
           <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
             <button 
               id="prevMonthBtn" 
@@ -313,7 +346,7 @@
 
             <div class="text-center">
               <h4 id="currentMonthYearLabel" class="text-base sm:text-lg font-bold text-slate-900">ডিসেম্বর ২০২৬</h4>
-              <button id="goTodayBtn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">আজকের মাসে যান</button>
+              <button id="goTodayBtn" type="button" class="text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer">আজকের মাসে যান</button>
             </div>
 
             <button 
@@ -326,11 +359,10 @@
             </button>
           </div>
 
-          <!-- Legend -->
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
             <div class="flex flex-wrap items-center gap-4">
               <div class="flex items-center gap-1.5">
-                <span class="w-3.5 h-3.5 rounded-md bg-emerald-500 inline-block"></span>
+                <span class="w-3.5 h-3.5 rounded-md bg-emerald-600 inline-block"></span>
                 <span class="font-medium">পড়ানো হয়েছে (ক্লিক করে অন/অফ)</span>
               </div>
               <div class="flex items-center gap-1.5">
@@ -340,7 +372,6 @@
             </div>
           </div>
 
-          <!-- Days of Week Header -->
           <div class="grid grid-cols-7 gap-1.5 text-center">
             <div class="py-2 text-xs font-bold text-rose-600 bg-rose-50/70 rounded-lg">রবি</div>
             <div class="py-2 text-xs font-bold text-slate-600 bg-slate-100/80 rounded-lg">সোম</div>
@@ -351,10 +382,8 @@
             <div class="py-2 text-xs font-bold text-slate-600 bg-slate-100/80 rounded-lg">শনি</div>
           </div>
 
-          <!-- Calendar Grid Cells -->
           <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
 
-          <!-- Upcoming Exams Strip -->
           <div class="pt-3 border-t border-slate-200">
             <div class="flex items-center gap-2 mb-2">
               <i class="fa-solid fa-bell text-rose-500 text-sm"></i>
@@ -382,7 +411,6 @@
         </div>
 
         <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Left: Add Assignment Form -->
           <form id="taskForm" class="lg:col-span-5 space-y-3.5">
             <div>
               <label for="subjectSelect" class="block text-xs font-semibold text-slate-700 mb-1">সাবজেক্ট নির্বাচন করুন</label>
@@ -434,7 +462,6 @@
             </button>
           </form>
 
-          <!-- Right: Task List -->
           <div class="lg:col-span-7 border-t lg:border-t-0 lg:border-l border-slate-200 pt-4 lg:pt-0 lg:pl-6">
             <div class="flex items-center justify-between mb-3">
               <h4 class="text-sm font-bold text-slate-800">নির্ধারিত পড়া ও পরীক্ষার তালিকা</h4>
@@ -465,51 +492,43 @@
             </div>
           </div>
 
-          <!-- Year Selector for Monthly Ledger -->
           <div class="flex items-center gap-2 self-start sm:self-center">
             <label for="feeLedgerYearSelect" class="text-xs font-bold text-slate-600">সাল:</label>
-            <select id="feeLedgerYearSelect" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
-            </select>
+            <select id="feeLedgerYearSelect" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"></select>
           </div>
         </div>
 
         <div class="p-5 space-y-6">
-          <!-- Monthly Fee Setting + Summary Boxes -->
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <!-- Monthly Fee Rate Box -->
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
               <span class="text-xs font-semibold text-slate-500">নির্ধারিত মাসিক ফি</span>
               <div class="flex items-center justify-between gap-2 mt-1">
                 <strong id="ledgerMonthlyFeeRate" class="text-lg font-bold text-slate-900">৳ ০</strong>
-                <button id="openUpdateFeeModalBtn" type="button" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-bold text-indigo-600 cursor-pointer">
+                <button id="openUpdateFeeModalBtn" type="button" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-bold text-emerald-700 cursor-pointer">
                   <i class="fa-solid fa-pen"></i> এডিট
                 </button>
               </div>
             </div>
 
-            <!-- Total Paid Box -->
             <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200">
               <span class="text-xs font-semibold text-emerald-700">মোট জমা দিয়েছে</span>
               <strong id="ledgerTotalPaid" class="block text-lg font-bold text-emerald-800 mt-1">৳ ০</strong>
               <span id="ledgerPaidMonthsCount" class="text-[11px] text-emerald-700">০ টি মাস পরিশোধিত</span>
             </div>
 
-            <!-- Partial / Due in Active Months Box -->
             <div class="p-3.5 rounded-xl bg-rose-50/80 border border-rose-200">
               <span class="text-xs font-semibold text-rose-700">মোট পাওনা / বকেয়া</span>
               <strong id="ledgerTotalDue" class="block text-lg font-bold text-rose-800 mt-1">৳ ০</strong>
               <span id="ledgerDueMonthsSummary" class="text-[11px] text-rose-700">বাকি হিসাব</span>
             </div>
 
-            <!-- Selected Year Paid Box -->
-            <div class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200">
-              <span id="ledgerYearLabel" class="text-xs font-semibold text-indigo-700">২০২৬ সালে জমা</span>
-              <strong id="ledgerYearPaid" class="block text-lg font-bold text-indigo-900 mt-1">৳ ০</strong>
-              <span class="text-[11px] text-indigo-700">চলতি বছরের হিসাব</span>
+            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200">
+              <span id="ledgerYearLabel" class="text-xs font-semibold text-amber-800">২০২৬ সালে জমা</span>
+              <strong id="ledgerYearPaid" class="block text-lg font-bold text-amber-900 mt-1">৳ ০</strong>
+              <span class="text-[11px] text-amber-800">চলতি বছরের হিসাব</span>
             </div>
           </div>
 
-          <!-- 12-Month Payment Status Grid (Jan - Dec) -->
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <h4 class="text-sm font-bold text-slate-800">মাসভিত্তিক বেতন স্ট্যাটাস (ক্লিক করে দ্রুত এন্ট্রি করুন)</h4>
@@ -519,14 +538,10 @@
                 <span class="inline-flex items-center gap-1 text-rose-700"><span class="w-2.5 h-2.5 rounded-xs bg-rose-200 border border-rose-400"></span> বাকি আছে</span>
               </div>
             </div>
-            <div id="monthlyFeeStatusGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
-              <!-- 12 months rendered dynamically -->
-            </div>
+            <div id="monthlyFeeStatusGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
           </div>
 
-          <!-- Money Receipt Entry Form + Receipt History -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-slate-200">
-            <!-- Left: Add Payment / Money Receipt Form -->
             <form id="paymentReceiptForm" class="lg:col-span-5 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/80 space-y-3.5">
               <div class="flex items-center gap-2">
                 <i class="fa-solid fa-file-invoice-dollar text-amber-600"></i>
@@ -554,8 +569,7 @@
 
                 <div>
                   <label for="payYearSelect" class="block text-xs font-semibold text-slate-700 mb-1">সাল</label>
-                  <select id="payYearSelect" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
-                  </select>
+                  <select id="payYearSelect" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
                 </div>
               </div>
 
@@ -602,16 +616,13 @@
               </button>
             </form>
 
-            <!-- Right: Payment History / Money Receipts List -->
             <div class="lg:col-span-7 space-y-3">
               <div class="flex items-center justify-between">
                 <h4 class="text-sm font-bold text-slate-800">মানি রিসিট ও লেনদেনের তালিকা</h4>
                 <span id="receiptCountBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">মোট: ০ টি</span>
               </div>
 
-              <div id="paymentHistoryContainer" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
-                <!-- Payment receipts rendered here -->
-              </div>
+              <div id="paymentHistoryContainer" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
             </div>
           </div>
         </div>
@@ -619,6 +630,24 @@
 
     </div>
   </main>
+
+  <!-- ========================================================= -->
+  <!-- FOOTER WITH DEVELOPER CREDITS                             -->
+  <!-- ========================================================= -->
+  <footer class="mt-8 bg-white border-t border-slate-200 py-5 px-4">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <div class="flex items-center gap-2.5">
+        <img src="logo.png" alt="Logo" class="w-7 h-7 rounded-lg object-contain border border-slate-200 p-0.5" />
+        <span class="text-xs font-semibold text-slate-600">স্টুডেন্ট পড়া, পরীক্ষা ও টিউশন ট্র্যাকার</span>
+      </div>
+      <div class="text-xs leading-relaxed">
+        <span class="text-slate-500">Developed by,</span>
+        <strong class="text-slate-900 font-bold">FAHIM HASAN</strong>
+        <span class="mx-1.5 text-slate-300">|</span>
+        <span class="font-bold text-emerald-700">KUET EEE 17, 1703068</span>
+      </div>
+    </div>
+  </footer>
 
   <!-- Custom Toast Notification -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -658,12 +687,12 @@
             min="0" 
             step="50" 
             required
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
           />
         </div>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" id="cancelFeeModalBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer">বাতিল</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 cursor-pointer">আপডেট করুন</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 cursor-pointer">আপডেট করুন</button>
         </div>
       </form>
     </div>
@@ -674,6 +703,14 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Hide In-App Splash Screen smoothly after load
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('appSplashScreen');
+        if (splash) splash.classList.add('splash-hidden');
+      }, 1300);
+    });
 
     // =========================================================================
     // 1. NCTB SCIENCE CURRICULUM DATA (SSC & HSC BANGLA)
@@ -919,7 +956,7 @@
     // 3. APPLICATION STATE & STORAGE ENGINE
     // =========================================================================
     let state = {
-      students: [], // { id, name, studentClass, monthlyFee, tasks: [], taughtDates: [], payments: [], createdAt }
+      students: [],
       selectedStudentId: null,
       taskFilter: 'ALL',
       calYear: new Date().getFullYear(),
@@ -1159,7 +1196,6 @@
       const monthlyFee = Number(student.monthlyFee) || 0;
       const payments = student.payments || [];
 
-      // Group total paid per "YYYY-MM"
       const paidByMonthKey = {};
       let totalPaidAllTime = 0;
       let totalPaidSelectedYear = 0;
@@ -1174,13 +1210,11 @@
         paidByMonthKey[key] = (paidByMonthKey[key] || 0) + amt;
       });
 
-      // Determine active billing months from student creation month (or earliest payment/taught month) up to current month
       const now = new Date();
       const currentYear = now.getFullYear();
       const currentMonth = now.getMonth();
 
       let startDate = student.createdAt ? new Date(student.createdAt) : new Date(currentYear, currentMonth, 1);
-      // Check if any payment or taught date is earlier than createdAt
       payments.forEach(p => {
         const d = new Date(Number(p.year), Number(p.month), 1);
         if (d < startDate) startDate = d;
@@ -1200,7 +1234,6 @@
       let paidMonthsCount = 0;
       let unpaidMonthsList = [];
 
-      // Iterate month by month from startY-startM to currentYear-currentMonth
       let y = startY;
       let m = startM;
       while (y < currentYear || (y === currentYear && m <= currentMonth)) {
@@ -1225,7 +1258,6 @@
         }
       }
 
-      // Also check any future months that have partial payments
       Object.keys(paidByMonthKey).forEach(key => {
         const [ky, km] = key.split('-').map(Number);
         const mIdx = km - 1;
@@ -1357,14 +1389,14 @@
 
         let cellBg = 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800';
         if (isTaught && hasExam) {
-          cellBg = 'bg-emerald-500 border-emerald-600 text-white shadow-sm ring-2 ring-rose-400';
+          cellBg = 'bg-emerald-600 border-emerald-700 text-white shadow-sm ring-2 ring-rose-400';
         } else if (isTaught) {
-          cellBg = 'bg-emerald-500 hover:bg-emerald-600 border-emerald-600 text-white shadow-sm';
+          cellBg = 'bg-emerald-600 hover:bg-emerald-700 border-emerald-700 text-white shadow-sm';
         } else if (hasExam) {
           cellBg = 'bg-rose-50/90 hover:bg-rose-100/80 border-rose-300 text-slate-900';
         }
 
-        const todayRing = isToday && !isTaught ? 'ring-2 ring-indigo-500 ring-offset-1' : '';
+        const todayRing = isToday && !isTaught ? 'ring-2 ring-amber-500 ring-offset-1' : '';
 
         cellsHtml += `
           <button
@@ -1373,7 +1405,7 @@
             class="calendar-cell min-h-[68px] sm:min-h-[80px] p-1.5 sm:p-2 rounded-xl border flex flex-col justify-between text-left relative cursor-pointer ${cellBg} ${todayRing}"
           >
             <div class="w-full flex items-center justify-between">
-              <span class="text-sm sm:text-base font-bold leading-none ${isTaught ? 'text-white' : isToday ? 'text-indigo-600' : 'text-slate-800'}">
+              <span class="text-sm sm:text-base font-bold leading-none ${isTaught ? 'text-white' : isToday ? 'text-emerald-700' : 'text-slate-800'}">
                 ${toBanglaDigits(day)}
               </span>
               ${isTaught ? '<i class="fa-solid fa-circle-check text-xs text-white/95"></i>' : ''}
@@ -1467,7 +1499,7 @@
                   type="button" 
                   data-action="toggle-task" 
                   data-task-id="${task.id}"
-                  class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition cursor-pointer ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-indigo-500 bg-white'}"
+                  class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition cursor-pointer ${task.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-indigo-500 bg-white'}"
                 >
                   ${task.completed ? '<i class="fa-solid fa-check text-[11px]"></i>' : ''}
                 </button>
@@ -1518,7 +1550,6 @@
       const year = state.feeLedgerYear;
       const stats = computeTuitionStats(student, year);
 
-      // Update Banner & Ledger Summary Cards
       document.getElementById('bannerMonthlyFeeDisplay').textContent = formatCurrencyBn(stats.monthlyFee);
       document.getElementById('bannerTotalPaid').textContent = formatCurrencyBn(stats.totalPaidAllTime);
       document.getElementById('bannerTotalDue').textContent = formatCurrencyBn(stats.totalDueAllTime);
@@ -1534,7 +1565,6 @@
       document.getElementById('ledgerYearLabel').textContent = `${toBanglaDigits(year)} সালে মোট জমা`;
       document.getElementById('ledgerYearPaid').textContent = formatCurrencyBn(stats.totalPaidSelectedYear);
 
-      // Render 12-Month Status Grid
       const grid = document.getElementById('monthlyFeeStatusGrid');
       const now = new Date();
       const curY = now.getFullYear();
@@ -1588,7 +1618,6 @@
       }
       grid.innerHTML = monthsHtml;
 
-      // Render Payment Receipts List
       const historyContainer = document.getElementById('paymentHistoryContainer');
       const receipts = [...(student.payments || [])].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
 
@@ -1699,7 +1728,6 @@
       const now = new Date();
       const curYear = now.getFullYear();
 
-      // Populate Year Dropdowns for Tuition Ledger & Receipt Form
       const yearOptionsHtml = [curYear - 1, curYear, curYear + 1].map(y =>
         `<option value="${y}" ${y === curYear ? 'selected' : ''}>${toBanglaDigits(y)}</option>`
       ).join('');
@@ -1709,7 +1737,6 @@
       document.getElementById('payDateInput').value = getTodayDateKey();
       document.getElementById('taskDateInput').value = getDefaultFutureDate(3);
 
-      // Toggle "+ স্টুডেন্ট" Compact Dropdown
       const dropdownPanel = document.getElementById('addStudentDropdownPanel');
       const toggleBtn = document.getElementById('toggleAddStudentDropdownBtn');
       const chevron = document.getElementById('addStudentChevron');
@@ -1741,7 +1768,6 @@
         }
       });
 
-      // 1. Add Student Form Submit
       document.getElementById('addStudentForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const nameInput = document.getElementById('studentNameInput');
@@ -1776,7 +1802,6 @@
         showToast(`${name} (${studentClass}) সফলভাবে যুক্ত হয়েছে!`);
       });
 
-      // 2. Active Student Dropdown Change
       document.getElementById('activeStudentDropdown').addEventListener('change', (e) => {
         state.selectedStudentId = e.target.value || null;
         saveLocalBackup();
@@ -1788,7 +1813,6 @@
         renderAll();
       });
 
-      // 3. Delete Student
       document.getElementById('deleteStudentBtn').addEventListener('click', () => {
         const student = getActiveStudent();
         if (!student) return;
@@ -1802,7 +1826,6 @@
         );
       });
 
-      // 4. Calendar Date Click -> Toggle Teaching Day
       document.getElementById('calendarGrid').addEventListener('click', async (e) => {
         const cell = e.target.closest('button[data-date]');
         if (!cell) return;
@@ -1831,7 +1854,6 @@
         );
       });
 
-      // 5. Calendar Month Navigation
       document.getElementById('prevMonthBtn').addEventListener('click', () => {
         state.calMonth--;
         if (state.calMonth < 0) {
@@ -1860,7 +1882,6 @@
         if (student) renderCalendar(student);
       });
 
-      // 6. Subject & Task Type Changes
       document.getElementById('subjectSelect').addEventListener('change', () => {
         const student = getActiveStudent();
         if (student) populateSubjectsAndChapters(student.studentClass, true);
@@ -1877,7 +1898,6 @@
         }
       });
 
-      // 7. Add Study/Exam Assignment Form
       document.getElementById('taskForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const student = getActiveStudent();
@@ -1916,7 +1936,6 @@
         showToast(type === 'পরীক্ষা' ? 'পরীক্ষার তারিখ যুক্ত ও ক্যালেন্ডারে মার্ক করা হয়েছে!' : 'নতুন পড়া যুক্ত করা হয়েছে!');
       });
 
-      // 8. Task Filter & Task List Actions
       document.querySelectorAll('.task-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.taskFilter = btn.dataset.filter;
@@ -1958,7 +1977,6 @@
         }
       });
 
-      // 9. Update Monthly Fee Modal Controls
       const feeModal = document.getElementById('updateFeeModal');
       function openFeeModal() {
         const student = getActiveStudent();
@@ -1987,7 +2005,6 @@
         showToast(`মাসিক বেতন ${formatCurrencyBn(newFee)} আপডেট করা হয়েছে!`);
       });
 
-      // 10. Tuition Year Selector & Quick Month Click
       document.getElementById('feeLedgerYearSelect').addEventListener('change', (e) => {
         state.feeLedgerYear = Number(e.target.value);
         const student = getActiveStudent();
@@ -2006,7 +2023,6 @@
         document.getElementById('payMonthSelect').value = String(m);
         document.getElementById('payYearSelect').value = String(y);
 
-        // Pre-fill remaining due for that month
         const stats = computeTuitionStats(student, y);
         const key = `${y}-${String(m + 1).padStart(2, '0')}`;
         const alreadyPaid = stats.paidByMonthKey[key] || 0;
@@ -2016,7 +2032,6 @@
         showToast(`${BANGLA_MONTHS[m]} ${toBanglaDigits(y)} সিলেক্ট করা হয়েছে`);
       });
 
-      // 11. Submit Payment / Money Receipt Form
       document.getElementById('paymentReceiptForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const student = getActiveStudent();
@@ -2053,7 +2068,6 @@
         showToast(`${BANGLA_MONTHS[month]} মাসের ${formatCurrencyBn(amount)} জমা ও মানি রিসিট সেভ হয়েছে!`);
       });
 
-      // 12. Money Receipt Actions (Copy WhatsApp Receipt / Delete Receipt)
       document.getElementById('paymentHistoryContainer').addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
@@ -2081,7 +2095,8 @@
             `📅 জমার তারিখ: ${formatBanglaDate(target.date)}\n` +
             `📌 এই মাসের বকেয়া: ${monthDue > 0 ? formatCurrencyBn(monthDue) : '০ টাকা (পরিশোধিত)'}\n` +
             `📊 সর্বমোট বকেয়া: ${stats.totalDueAllTime > 0 ? formatCurrencyBn(stats.totalDueAllTime) : 'কোনো বকেয়া নেই'}` +
-            (target.note ? `\n📝 নোট: ${target.note}` : '');
+            (target.note ? `\n📝 নোট: ${target.note}` : '') +
+            `\n\n— Developed by FAHIM HASAN (KUET EEE 17)`;
 
           copyTextFallback(receiptText, 'মানি রিসিট কপি হয়েছে! এখন WhatsApp-এ পেস্ট করুন');
         } else if (action === 'delete-receipt') {
@@ -2097,7 +2112,6 @@
         }
       });
 
-      // Initialize Storage
       initStorage();
     });
   </script>
