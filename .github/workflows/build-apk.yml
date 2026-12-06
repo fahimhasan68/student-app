@@ -24,15 +24,20 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Capacitor and Add Android
+      - name: Install Capacitor, Generate Icons & Splash, Add Android
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp *.html www/ 2>/dev/null || true
           cp *.js www/ 2>/dev/null || true
           cp *.css www/ 2>/dev/null || true
           cp *.json www/ 2>/dev/null || true
+          cp *.png www/ 2>/dev/null || true
+          cp logo.png assets/icon.png 2>/dev/null || true
+          cp logo.png assets/splash.png 2>/dev/null || true
           npm install
+          npm install -D @capacitor/assets
           npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --splashBackgroundColor '#ffffff'
           npx cap sync
 
       - name: Build Debug APK
