@@ -1149,4 +1149,957 @@
       } catch (err) {
         showToast('কপি করা সম্ভব হয়নি', 'error');
       }
-      document.body.removeChild
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 5. TUITION & MONEY RECEIPT CALCULATION ENGINE
+    // =========================================================================
+    function computeTuitionStats(student, selectedYear) {
+      const monthlyFee = Number(student.monthlyFee) || 0;
+      const payments = student.payments || [];
+
+      // Group total paid per "YYYY-MM"
+      const paidByMonthKey = {};
+      let totalPaidAllTime = 0;
+      let totalPaidSelectedYear = 0;
+
+      payments.forEach(p => {
+        const amt = Number(p.amount) || 0;
+        totalPaidAllTime += amt;
+        if (Number(p.year) === Number(selectedYear)) {
+          totalPaidSelectedYear += amt;
+        }
+        const key = `${p.year}-${String(Number(p.month) + 1).padStart(2, '0')}`;
+        paidByMonthKey[key] = (paidByMonthKey[key] || 0) + amt;
+      });
+
+      // Determine active billing months from student creation month (or earliest payment/taught month) up to current month
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+
+      let startDate = student.createdAt ? new Date(student.createdAt) : new Date(currentYear, currentMonth, 1);
+      // Check if any payment or taught date is earlier than createdAt
+      payments.forEach(p => {
+        const d = new Date(Number(p.year), Number(p.month), 1);
+        if (d < startDate) startDate = d;
+      });
+      (student.taughtDates || []).forEach(ds => {
+        const [y, m] = ds.split('-').map(Number);
+        if (y && m) {
+          const d = new Date(y, m - 1, 1);
+          if (d < startDate) startDate = d;
+        }
+      });
+
+      let startY = startDate.getFullYear();
+      let startM = startDate.getMonth();
+
+      let totalDueAllTime = 0;
+      let paidMonthsCount = 0;
+      let unpaidMonthsList = [];
+
+      // Iterate month by month from startY-startM to currentYear-currentMonth
+      let y = startY;
+      let m = startM;
+      while (y < currentYear || (y === currentYear && m <= currentMonth)) {
+        const key = `${y}-${String(m + 1).padStart(2, '0')}`;
+        const paidInMonth = paidByMonthKey[key] || 0;
+        if (monthlyFee > 0) {
+          if (paidInMonth >= monthlyFee) {
+            paidMonthsCount++;
+          } else {
+            const due = monthlyFee - paidInMonth;
+            totalDueAllTime += due;
+            unpaidMonthsList.push(`${BANGLA_MONTHS[m]} ${toBanglaDigits(y)} (বাকি ${formatCurrencyBn(due)})`);
+          }
+        } else if (paidInMonth > 0) {
+          paidMonthsCount++;
+        }
+
+        m++;
+        if (m > 11) {
+          m = 0;
+          y++;
+        }
+      }
+
+      // Also check any future months that have partial payments
+      Object.keys(paidByMonthKey).forEach(key => {
+        const [ky, km] = key.split('-').map(Number);
+        const mIdx = km - 1;
+        if (ky > currentYear || (ky === currentYear && mIdx > currentMonth)) {
+          const paidInMonth = paidByMonthKey[key] || 0;
+          if (monthlyFee > 0 && paidInMonth >= monthlyFee) {
+            paidMonthsCount++;
+          } else if (monthlyFee > 0 && paidInMonth < monthlyFee) {
+            totalDueAllTime += (monthlyFee - paidInMonth);
+          }
+        }
+      });
+
+      return {
+        monthlyFee,
+        paidByMonthKey,
+        totalPaidAllTime,
+        totalPaidSelectedYear,
+        totalDueAllTime,
+        paidMonthsCount,
+        unpaidMonthsList
+      };
+    }
+
+    // =========================================================================
+    // 6. RENDERING ENGINE
+    // =========================================================================
+    function getActiveStudent() {
+      return state.students.find(s => s.id === state.selectedStudentId) || null;
+    }
+
+    function renderStudentDropdown() {
+      const dropdown = document.getElementById('activeStudentDropdown');
+      const deleteBtn = document.getElementById('deleteStudentBtn');
+      const totalBadge = document.getElementById('totalStudentsBadge');
+
+      totalBadge.textContent = `মোট: ${toBanglaDigits(state.students.length)} জন`;
+
+      if (state.students.length === 0) {
+        dropdown.innerHTML = `<option value="">-- কোনো স্টুডেন্ট নেই --</option>`;
+        deleteBtn.classList.add('hidden');
+        return;
+      }
+
+      deleteBtn.classList.remove('hidden');
+      dropdown.innerHTML = state.students.map(s => {
+        const selected = s.id === state.selectedStudentId ? 'selected' : '';
+        const feeText = Number(s.monthlyFee) > 0 ? ` • ${formatCurrencyBn(s.monthlyFee)}/মাস` : '';
+        return `<option value="${s.id}" ${selected}>${s.name} (${s.studentClass}${feeText})</option>`;
+      }).join('');
+    }
+
+    function populateSubjectsAndChapters(studentClass, preserveSelection = true) {
+      const subjectSelect = document.getElementById('subjectSelect');
+      const chapterSelect = document.getElementById('chapterSelect');
+      const classCurriculum = CURRICULUM[studentClass] || CURRICULUM.SSC;
+      const subjects = Object.keys(classCurriculum);
+
+      const prevSubject = preserveSelection ? subjectSelect.value : '';
+      subjectSelect.innerHTML = subjects.map(sub => `<option value="${sub}">${sub}</option>`).join('');
+
+      if (prevSubject && subjects.includes(prevSubject)) {
+        subjectSelect.value = prevSubject;
+      }
+
+      const selectedSub = subjectSelect.value;
+      const chapters = classCurriculum[selectedSub] || [];
+      const prevChapter = preserveSelection ? chapterSelect.value : '';
+
+      chapterSelect.innerHTML = chapters.map(ch => `<option value="${ch}">${ch}</option>`).join('');
+      if (prevChapter && chapters.includes(prevChapter)) {
+        chapterSelect.value = prevChapter;
+      }
+    }
+
+    function renderCalendar(student) {
+      const grid = document.getElementById('calendarGrid');
+      const monthLabel = document.getElementById('currentMonthYearLabel');
+      const monthTaughtSummary = document.getElementById('monthTaughtSummary');
+      const monthExamSummary = document.getElementById('monthExamSummary');
+      const upcomingStrip = document.getElementById('upcomingExamsStrip');
+
+      const year = state.calYear;
+      const month = state.calMonth;
+
+      monthLabel.textContent = `${BANGLA_MONTHS[month]} ${toBanglaDigits(year)}`;
+
+      const taughtSet = new Set(student.taughtDates || []);
+      const examTasks = (student.tasks || []).filter(t => t.type === 'পরীক্ষা');
+
+      const examsByDate = {};
+      examTasks.forEach(ex => {
+        if (!ex.date) return;
+        if (!examsByDate[ex.date]) examsByDate[ex.date] = [];
+        examsByDate[ex.date].push(ex);
+      });
+
+      const firstDayOfMonth = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayStr = getTodayDateKey();
+
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+      let taughtThisMonthCount = 0;
+      taughtSet.forEach(d => {
+        if (d.startsWith(monthPrefix)) taughtThisMonthCount++;
+      });
+
+      let examsThisMonthCount = 0;
+      Object.keys(examsByDate).forEach(d => {
+        if (d.startsWith(monthPrefix)) examsThisMonthCount += examsByDate[d].length;
+      });
+
+      monthTaughtSummary.innerHTML = `<i class="fa-solid fa-calendar-check"></i> এই মাসে পড়ানো: ${toBanglaDigits(taughtThisMonthCount)} দিন`;
+      monthExamSummary.innerHTML = `<i class="fa-solid fa-file-pen"></i> পরীক্ষা: ${toBanglaDigits(examsThisMonthCount)} টি`;
+      document.getElementById('bannerTaughtCount').textContent = `${toBanglaDigits(taughtThisMonthCount)} দিন`;
+
+      let cellsHtml = '';
+
+      for (let i = 0; i < firstDayOfMonth; i++) {
+        cellsHtml += `<div class="min-h-[68px] sm:min-h-[80px] rounded-xl bg-slate-50/50 border border-transparent"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = formatDateKey(year, month, day);
+        const isTaught = taughtSet.has(dateKey);
+        const dayExams = examsByDate[dateKey] || [];
+        const hasExam = dayExams.length > 0;
+        const isToday = dateKey === todayStr;
+
+        let cellBg = 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800';
+        if (isTaught && hasExam) {
+          cellBg = 'bg-emerald-500 border-emerald-600 text-white shadow-sm ring-2 ring-rose-400';
+        } else if (isTaught) {
+          cellBg = 'bg-emerald-500 hover:bg-emerald-600 border-emerald-600 text-white shadow-sm';
+        } else if (hasExam) {
+          cellBg = 'bg-rose-50/90 hover:bg-rose-100/80 border-rose-300 text-slate-900';
+        }
+
+        const todayRing = isToday && !isTaught ? 'ring-2 ring-indigo-500 ring-offset-1' : '';
+
+        cellsHtml += `
+          <button
+            type="button"
+            data-date="${dateKey}"
+            class="calendar-cell min-h-[68px] sm:min-h-[80px] p-1.5 sm:p-2 rounded-xl border flex flex-col justify-between text-left relative cursor-pointer ${cellBg} ${todayRing}"
+          >
+            <div class="w-full flex items-center justify-between">
+              <span class="text-sm sm:text-base font-bold leading-none ${isTaught ? 'text-white' : isToday ? 'text-indigo-600' : 'text-slate-800'}">
+                ${toBanglaDigits(day)}
+              </span>
+              ${isTaught ? '<i class="fa-solid fa-circle-check text-xs text-white/95"></i>' : ''}
+            </div>
+
+            <div class="w-full space-y-1 mt-1">
+              ${isTaught ? `
+                <div class="text-[10px] sm:text-[11px] font-bold leading-tight bg-black/15 px-1.5 py-0.5 rounded text-white truncate">
+                  পড়ানো হয়েছে
+                </div>
+              ` : ''}
+
+              ${hasExam ? `
+                <div class="text-[10px] sm:text-[11px] font-bold leading-tight px-1.5 py-0.5 rounded truncate bg-rose-600 text-white">
+                  পরীক্ষা আছে
+                </div>
+              ` : ''}
+            </div>
+          </button>
+        `;
+      }
+
+      grid.innerHTML = cellsHtml;
+
+      const sortedExams = [...examTasks].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      if (sortedExams.length === 0) {
+        upcomingStrip.innerHTML = `
+          <div class="col-span-full text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+            কোনো পরীক্ষার তারিখ নির্ধারণ করা হয়নি। নিচের অ্যাসাইনমেন্ট ফর্মে <strong>"পরীক্ষা"</strong> সিলেক্ট করে যোগ করলে ক্যালেন্ডারে দেখাবে।
+          </div>
+        `;
+      } else {
+        upcomingStrip.innerHTML = sortedExams.map(ex => {
+          const isPast = ex.date < todayStr;
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isPast ? 'bg-slate-50 border-slate-200 opacity-75' : 'bg-rose-50/70 border-rose-200'}">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-bold ${isPast ? 'bg-slate-200 text-slate-700' : 'bg-rose-600 text-white'}">
+                    ${formatBanglaDate(ex.date)}
+                  </span>
+                  <span class="text-xs font-bold text-slate-800 truncate">${ex.subject}</span>
+                </div>
+                <p class="text-xs text-slate-600 truncate mt-1">${ex.chapter} (${ex.details})</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderTaskList(student) {
+      const container = document.getElementById('taskListContainer');
+      let tasks = [...(student.tasks || [])];
+
+      if (state.taskFilter !== 'ALL') {
+        tasks = tasks.filter(t => t.type === state.taskFilter);
+      }
+
+      tasks.sort((a, b) => {
+        if (Boolean(a.completed) !== Boolean(b.completed)) {
+          return a.completed ? 1 : -1;
+        }
+        return (a.date || '').localeCompare(b.date || '');
+      });
+
+      if (tasks.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200">
+            <p class="text-xs font-medium text-slate-500">এই ক্যাটাগরিতে এখনো কোনো পড়া বা পরীক্ষা যুক্ত করা হয়নি।</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = tasks.map(task => {
+        const isExam = task.type === 'পরীক্ষা';
+        const badgeClass = isExam
+          ? 'bg-rose-100 text-rose-700 border-rose-200'
+          : 'bg-sky-100 text-sky-700 border-sky-200';
+        const iconClass = isExam ? 'fa-file-pen' : 'fa-book-open';
+        const cardOpacity = task.completed ? 'opacity-65 bg-slate-50' : 'bg-white';
+        const titleStrike = task.completed ? 'line-through text-slate-500' : 'text-slate-900';
+        const dateLabel = isExam ? 'পরীক্ষার তারিখ' : 'জমা দেওয়ার তারিখ';
+
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 transition shadow-2xs ${cardOpacity}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <button 
+                  type="button" 
+                  data-action="toggle-task" 
+                  data-task-id="${task.id}"
+                  class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition cursor-pointer ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-indigo-500 bg-white'}"
+                >
+                  ${task.completed ? '<i class="fa-solid fa-check text-[11px]"></i>' : ''}
+                </button>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border ${badgeClass}">
+                      <i class="fa-solid ${iconClass} text-[10px]"></i>
+                      ${task.type}
+                    </span>
+                    <span class="text-xs font-bold text-indigo-700 truncate">${task.subject}</span>
+                  </div>
+                  <p class="text-sm font-bold mt-1 ${titleStrike}">${task.chapter}</p>
+                  <p class="text-xs text-slate-600 mt-0.5"><span class="font-semibold">ডিটেইলস:</span> ${task.details}</p>
+                  <div class="flex items-center gap-1.5 mt-1.5 text-[11px] font-semibold ${isExam ? 'text-rose-600' : 'text-slate-500'}">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>${dateLabel}: ${formatBanglaDate(task.date)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button 
+                  type="button" 
+                  data-action="copy-whatsapp" 
+                  data-task-id="${task.id}"
+                  title="WhatsApp-এ পাঠানোর জন্য কপি করুন"
+                  class="p-2 rounded-lg text-emerald-600 hover:bg-emerald-50 transition cursor-pointer"
+                >
+                  <i class="fa-brands fa-whatsapp text-base"></i>
+                </button>
+                <button 
+                  type="button" 
+                  data-action="delete-task" 
+                  data-task-id="${task.id}"
+                  title="মুছে ফেলুন"
+                  class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                >
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTuitionSection(student) {
+      const year = state.feeLedgerYear;
+      const stats = computeTuitionStats(student, year);
+
+      // Update Banner & Ledger Summary Cards
+      document.getElementById('bannerMonthlyFeeDisplay').textContent = formatCurrencyBn(stats.monthlyFee);
+      document.getElementById('bannerTotalPaid').textContent = formatCurrencyBn(stats.totalPaidAllTime);
+      document.getElementById('bannerTotalDue').textContent = formatCurrencyBn(stats.totalDueAllTime);
+
+      document.getElementById('ledgerMonthlyFeeRate').textContent = formatCurrencyBn(stats.monthlyFee);
+      document.getElementById('ledgerTotalPaid').textContent = formatCurrencyBn(stats.totalPaidAllTime);
+      document.getElementById('ledgerPaidMonthsCount').textContent = `${toBanglaDigits(stats.paidMonthsCount)} টি মাস পূর্ণ পরিশোধিত`;
+      document.getElementById('ledgerTotalDue').textContent = formatCurrencyBn(stats.totalDueAllTime);
+      document.getElementById('ledgerDueMonthsSummary').textContent = stats.unpaidMonthsList.length > 0
+        ? `${toBanglaDigits(stats.unpaidMonthsList.length)} টি মাসে বকেয়া`
+        : 'কোনো বকেয়া নেই';
+
+      document.getElementById('ledgerYearLabel').textContent = `${toBanglaDigits(year)} সালে মোট জমা`;
+      document.getElementById('ledgerYearPaid').textContent = formatCurrencyBn(stats.totalPaidSelectedYear);
+
+      // Render 12-Month Status Grid
+      const grid = document.getElementById('monthlyFeeStatusGrid');
+      const now = new Date();
+      const curY = now.getFullYear();
+      const curM = now.getMonth();
+
+      let monthsHtml = '';
+      for (let m = 0; m < 12; m++) {
+        const key = `${year}-${String(m + 1).padStart(2, '0')}`;
+        const paid = stats.paidByMonthKey[key] || 0;
+        const fee = stats.monthlyFee;
+        const isFuture = (year > curY) || (year === curY && m > curM);
+
+        let cardStyle = 'bg-slate-50 border-slate-200 text-slate-700';
+        let statusBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">আসন্ন</span>`;
+        let amountLine = `জমা: ${formatCurrencyBn(paid)}`;
+
+        if (fee > 0 && paid >= fee) {
+          cardStyle = 'bg-emerald-50 border-emerald-300 text-emerald-900';
+          statusBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">পরিশোধিত</span>`;
+          amountLine = `জমা: ${formatCurrencyBn(paid)}`;
+        } else if (paid > 0 && fee > 0 && paid < fee) {
+          const due = fee - paid;
+          cardStyle = 'bg-amber-50 border-amber-300 text-amber-900';
+          statusBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500 text-white">আংশিক</span>`;
+          amountLine = `জমা ${formatCurrencyBn(paid)} | বাকি ${formatCurrencyBn(due)}`;
+        } else if (paid > 0 && fee === 0) {
+          cardStyle = 'bg-emerald-50 border-emerald-300 text-emerald-900';
+          statusBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">জমা</span>`;
+          amountLine = `জমা: ${formatCurrencyBn(paid)}`;
+        } else if (!isFuture && fee > 0) {
+          cardStyle = 'bg-rose-50/80 border-rose-300 text-rose-900';
+          statusBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white">বাকি আছে</span>`;
+          amountLine = `বাকি: ${formatCurrencyBn(fee)}`;
+        }
+
+        monthsHtml += `
+          <button 
+            type="button" 
+            data-quick-pay-month="${m}" 
+            data-quick-pay-year="${year}"
+            title="এই মাসের বেতন এন্ট্রি করতে ক্লিক করুন"
+            class="p-2.5 rounded-xl border text-left transition hover:shadow-xs cursor-pointer ${cardStyle}"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold">${BANGLA_MONTHS[m]}</span>
+              ${statusBadge}
+            </div>
+            <p class="text-[11px] font-semibold mt-1.5 truncate">${amountLine}</p>
+          </button>
+        `;
+      }
+      grid.innerHTML = monthsHtml;
+
+      // Render Payment Receipts List
+      const historyContainer = document.getElementById('paymentHistoryContainer');
+      const receipts = [...(student.payments || [])].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+
+      document.getElementById('receiptCountBadge').textContent = `মোট: ${toBanglaDigits(receipts.length)} টি`;
+
+      if (receipts.length === 0) {
+        historyContainer.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200">
+            <p class="text-xs font-medium text-slate-500">এখনো কোনো বেতন জমার মানি রিসিট যুক্ত করা হয়নি।</p>
+          </div>
+        `;
+        return;
+      }
+
+      historyContainer.innerHTML = receipts.map((rec, idx) => {
+        const monthName = BANGLA_MONTHS[Number(rec.month)] || '';
+        const key = `${rec.year}-${String(Number(rec.month) + 1).padStart(2, '0')}`;
+        const totalPaidForThatMonth = stats.paidByMonthKey[key] || 0;
+        const monthDue = stats.monthlyFee > 0 ? Math.max(0, stats.monthlyFee - totalPaidForThatMonth) : 0;
+
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-amber-300 transition shadow-2xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                    রিসিট #${toBanglaDigits(receipts.length - idx)}
+                  </span>
+                  <span class="text-xs font-bold text-slate-800">${monthName}, ${toBanglaDigits(rec.year)}</span>
+                  ${monthDue === 0 && stats.monthlyFee > 0
+                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">পূর্ণ পরিশোধ</span>`
+                    : monthDue > 0
+                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">এই মাসে বাকি ${formatCurrencyBn(monthDue)}</span>`
+                    : ''}
+                </div>
+
+                <div class="flex items-baseline gap-3 mt-1">
+                  <span class="text-base font-bold text-emerald-700">জমা: ${formatCurrencyBn(rec.amount)}</span>
+                  <span class="text-[11px] text-slate-500"><i class="fa-regular fa-calendar mr-1"></i>${formatBanglaDate(rec.date)}</span>
+                </div>
+
+                ${rec.note ? `<p class="text-xs text-slate-600 mt-0.5">নোট: ${rec.note}</p>` : ''}
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button 
+                  type="button" 
+                  data-action="copy-receipt" 
+                  data-receipt-id="${rec.id}"
+                  title="মানি রিসিট WhatsApp-এ কপি করুন"
+                  class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                >
+                  <i class="fa-brands fa-whatsapp"></i>
+                  <span class="hidden sm:inline">রিসিট</span>
+                </button>
+                <button 
+                  type="button" 
+                  data-action="delete-receipt" 
+                  data-receipt-id="${rec.id}"
+                  title="রিসিট মুছে ফেলুন"
+                  class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                >
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderStudentDropdown();
+      const student = getActiveStudent();
+      const emptyState = document.getElementById('emptyStateContainer');
+      const workspace = document.getElementById('studentWorkspace');
+
+      if (!student) {
+        emptyState.classList.remove('hidden');
+        workspace.classList.add('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      workspace.classList.remove('hidden');
+
+      document.getElementById('studentAvatar').textContent = student.name.trim().charAt(0) || 'S';
+      document.getElementById('activeStudentNameDisplay').textContent = student.name;
+      document.getElementById('activeStudentClassBadge').textContent = `${student.studentClass} বিজ্ঞান বিভাগ`;
+
+      const tasks = student.tasks || [];
+      const activeStudies = tasks.filter(t => t.type === 'পড়া' && !t.completed).length;
+      const activeExams = tasks.filter(t => t.type === 'পরীক্ষা' && !t.completed).length;
+
+      document.getElementById('bannerStudyCount').textContent = toBanglaDigits(activeStudies);
+      document.getElementById('bannerExamCount').textContent = toBanglaDigits(activeExams);
+
+      populateSubjectsAndChapters(student.studentClass, true);
+      renderCalendar(student);
+      renderTaskList(student);
+      renderTuitionSection(student);
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const now = new Date();
+      const curYear = now.getFullYear();
+
+      // Populate Year Dropdowns for Tuition Ledger & Receipt Form
+      const yearOptionsHtml = [curYear - 1, curYear, curYear + 1].map(y =>
+        `<option value="${y}" ${y === curYear ? 'selected' : ''}>${toBanglaDigits(y)}</option>`
+      ).join('');
+      document.getElementById('feeLedgerYearSelect').innerHTML = yearOptionsHtml;
+      document.getElementById('payYearSelect').innerHTML = yearOptionsHtml;
+      document.getElementById('payMonthSelect').value = String(now.getMonth());
+      document.getElementById('payDateInput').value = getTodayDateKey();
+      document.getElementById('taskDateInput').value = getDefaultFutureDate(3);
+
+      // Toggle "+ স্টুডেন্ট" Compact Dropdown
+      const dropdownPanel = document.getElementById('addStudentDropdownPanel');
+      const toggleBtn = document.getElementById('toggleAddStudentDropdownBtn');
+      const chevron = document.getElementById('addStudentChevron');
+
+      function setAddStudentDropdownOpen(open) {
+        if (open) {
+          dropdownPanel.classList.remove('hidden');
+          chevron.classList.add('rotate-180');
+          document.getElementById('studentNameInput').focus();
+        } else {
+          dropdownPanel.classList.add('hidden');
+          chevron.classList.remove('rotate-180');
+        }
+      }
+
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isHidden = dropdownPanel.classList.contains('hidden');
+        setAddStudentDropdownOpen(isHidden);
+      });
+
+      document.getElementById('closeAddStudentDropdownBtn').addEventListener('click', () => {
+        setAddStudentDropdownOpen(false);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!dropdownPanel.contains(e.target) && !toggleBtn.contains(e.target)) {
+          setAddStudentDropdownOpen(false);
+        }
+      });
+
+      // 1. Add Student Form Submit
+      document.getElementById('addStudentForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('studentNameInput');
+        const classSelect = document.getElementById('studentClassSelect');
+        const feeInput = document.getElementById('studentFeeInput');
+
+        const name = nameInput.value.trim();
+        const studentClass = classSelect.value;
+        const monthlyFee = Number(feeInput.value) || 0;
+
+        if (!name) return;
+
+        const newStudent = {
+          id: 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          studentClass,
+          monthlyFee,
+          tasks: [],
+          taughtDates: [],
+          payments: [],
+          createdAt: Date.now()
+        };
+
+        state.selectedStudentId = newStudent.id;
+        nameInput.value = '';
+        feeInput.value = '';
+        setAddStudentDropdownOpen(false);
+
+        await persistStudent(newStudent);
+        populateSubjectsAndChapters(newStudent.studentClass, false);
+        document.getElementById('payAmountInput').value = monthlyFee > 0 ? monthlyFee : '';
+        showToast(`${name} (${studentClass}) সফলভাবে যুক্ত হয়েছে!`);
+      });
+
+      // 2. Active Student Dropdown Change
+      document.getElementById('activeStudentDropdown').addEventListener('change', (e) => {
+        state.selectedStudentId = e.target.value || null;
+        saveLocalBackup();
+        const student = getActiveStudent();
+        if (student) {
+          populateSubjectsAndChapters(student.studentClass, false);
+          document.getElementById('payAmountInput').value = student.monthlyFee > 0 ? student.monthlyFee : '';
+        }
+        renderAll();
+      });
+
+      // 3. Delete Student
+      document.getElementById('deleteStudentBtn').addEventListener('click', () => {
+        const student = getActiveStudent();
+        if (!student) return;
+        openConfirmModal(
+          'স্টুডেন্ট মুছে ফেলুন',
+          `আপনি কি নিশ্চিতভাবে "${student.name}" এবং তার সব পড়া, ক্যালেন্ডার ও বেতনের হিসাব মুছে ফেলতে চান?`,
+          async () => {
+            await removeStudentById(student.id);
+            showToast('স্টুডেন্টের তথ্য মুছে ফেলা হয়েছে', 'warning');
+          }
+        );
+      });
+
+      // 4. Calendar Date Click -> Toggle Teaching Day
+      document.getElementById('calendarGrid').addEventListener('click', async (e) => {
+        const cell = e.target.closest('button[data-date]');
+        if (!cell) return;
+        const student = getActiveStudent();
+        if (!student) return;
+
+        const dateKey = cell.dataset.date;
+        const currentDates = new Set(student.taughtDates || []);
+        let added = false;
+
+        if (currentDates.has(dateKey)) {
+          currentDates.delete(dateKey);
+          added = false;
+        } else {
+          currentDates.add(dateKey);
+          added = true;
+        }
+
+        const updatedDates = Array.from(currentDates).sort();
+        await persistStudent({ ...student, taughtDates: updatedDates });
+        showToast(
+          added
+            ? `${formatBanglaDate(dateKey)} — পড়ানো হয়েছে হিসেবে সেভ হলো`
+            : `${formatBanglaDate(dateKey)} — সিলেকশন বাতিল করা হলো`,
+          added ? 'success' : 'warning'
+        );
+      });
+
+      // 5. Calendar Month Navigation
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        state.calMonth--;
+        if (state.calMonth < 0) {
+          state.calMonth = 11;
+          state.calYear--;
+        }
+        const student = getActiveStudent();
+        if (student) renderCalendar(student);
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        state.calMonth++;
+        if (state.calMonth > 11) {
+          state.calMonth = 0;
+          state.calYear++;
+        }
+        const student = getActiveStudent();
+        if (student) renderCalendar(student);
+      });
+
+      document.getElementById('goTodayBtn').addEventListener('click', () => {
+        const d = new Date();
+        state.calYear = d.getFullYear();
+        state.calMonth = d.getMonth();
+        const student = getActiveStudent();
+        if (student) renderCalendar(student);
+      });
+
+      // 6. Subject & Task Type Changes
+      document.getElementById('subjectSelect').addEventListener('change', () => {
+        const student = getActiveStudent();
+        if (student) populateSubjectsAndChapters(student.studentClass, true);
+      });
+
+      document.getElementById('taskTypeSelect').addEventListener('change', (e) => {
+        const label = document.getElementById('taskDateLabel');
+        if (e.target.value === 'পরীক্ষা') {
+          label.textContent = 'পরীক্ষা নেওয়ার তারিখ';
+          label.classList.add('text-rose-700');
+        } else {
+          label.textContent = 'পড়া জমা দেওয়ার তারিখ';
+          label.classList.remove('text-rose-700');
+        }
+      });
+
+      // 7. Add Study/Exam Assignment Form
+      document.getElementById('taskForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const student = getActiveStudent();
+        if (!student) return;
+
+        const subject = document.getElementById('subjectSelect').value;
+        const chapter = document.getElementById('chapterSelect').value;
+        const type = document.getElementById('taskTypeSelect').value;
+        const date = document.getElementById('taskDateInput').value;
+        const detailsInput = document.getElementById('taskDetailsInput');
+        const details = detailsInput.value.trim();
+
+        if (!subject || !chapter || !date || !details) return;
+
+        const newTask = {
+          id: 'tsk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          subject,
+          chapter,
+          type,
+          date,
+          details,
+          completed: false,
+          createdAt: Date.now()
+        };
+
+        if (type === 'পরীক্ষা') {
+          const [y, m] = date.split('-').map(Number);
+          if (y && m) {
+            state.calYear = y;
+            state.calMonth = m - 1;
+          }
+        }
+
+        detailsInput.value = '';
+        await persistStudent({ ...student, tasks: [...(student.tasks || []), newTask] });
+        showToast(type === 'পরীক্ষা' ? 'পরীক্ষার তারিখ যুক্ত ও ক্যালেন্ডারে মার্ক করা হয়েছে!' : 'নতুন পড়া যুক্ত করা হয়েছে!');
+      });
+
+      // 8. Task Filter & Task List Actions
+      document.querySelectorAll('.task-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.taskFilter = btn.dataset.filter;
+          document.querySelectorAll('.task-filter-btn').forEach(b => {
+            b.className = b.dataset.filter === state.taskFilter
+              ? 'task-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-indigo-100 text-indigo-700 cursor-pointer'
+              : 'task-filter-btn px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer';
+          });
+          const student = getActiveStudent();
+          if (student) renderTaskList(student);
+        });
+      });
+
+      document.getElementById('taskListContainer').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const student = getActiveStudent();
+        if (!student) return;
+
+        const action = btn.dataset.action;
+        const taskId = btn.dataset.taskId;
+        const tasks = student.tasks || [];
+        const targetTask = tasks.find(t => t.id === taskId);
+        if (!targetTask) return;
+
+        if (action === 'toggle-task') {
+          const updatedTasks = tasks.map(t => t.id === taskId ? { ...t, completed: !t.completed } : t);
+          await persistStudent({ ...student, tasks: updatedTasks });
+          showToast(targetTask.completed ? 'পুনরায় চলমান তালিকায় নেওয়া হয়েছে' : 'সম্পন্ন হিসেবে মার্ক করা হয়েছে!');
+        } else if (action === 'copy-whatsapp') {
+          const header = targetTask.type === 'পরীক্ষা' ? '📝 *পরীক্ষার নোটিশ*' : '📘 *আজকের পড়া (Homework)*';
+          const dateLabel = targetTask.type === 'পরীক্ষা' ? 'পরীক্ষার তারিখ' : 'জমা দেওয়ার তারিখ';
+          const msg = `${header}\n👤 স্টুডেন্ট: ${student.name} (${student.studentClass})\n📚 বিষয়: ${targetTask.subject}\n📖 অধ্যায়: ${targetTask.chapter}\n📄 ডিটেইলস: ${targetTask.details}\n📅 ${dateLabel}: ${formatBanglaDate(targetTask.date)}`;
+          copyTextFallback(msg, 'হোয়াটসঅ্যাপ মেসেজ কপি হয়েছে!');
+        } else if (action === 'delete-task') {
+          const updatedTasks = tasks.filter(t => t.id !== taskId);
+          await persistStudent({ ...student, tasks: updatedTasks });
+          showToast('অ্যাসাইনমেন্ট মুছে ফেলা হয়েছে', 'warning');
+        }
+      });
+
+      // 9. Update Monthly Fee Modal Controls
+      const feeModal = document.getElementById('updateFeeModal');
+      function openFeeModal() {
+        const student = getActiveStudent();
+        if (!student) return;
+        document.getElementById('newMonthlyFeeInput').value = Number(student.monthlyFee) || 0;
+        feeModal.classList.remove('hidden');
+        feeModal.classList.add('flex');
+      }
+      function closeFeeModal() {
+        feeModal.classList.add('hidden');
+        feeModal.classList.remove('flex');
+      }
+
+      document.getElementById('editFeeQuickBtn').addEventListener('click', openFeeModal);
+      document.getElementById('openUpdateFeeModalBtn').addEventListener('click', openFeeModal);
+      document.getElementById('closeFeeModalBtn').addEventListener('click', closeFeeModal);
+      document.getElementById('cancelFeeModalBtn').addEventListener('click', closeFeeModal);
+
+      document.getElementById('updateFeeForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const student = getActiveStudent();
+        if (!student) return;
+        const newFee = Number(document.getElementById('newMonthlyFeeInput').value) || 0;
+        closeFeeModal();
+        await persistStudent({ ...student, monthlyFee: newFee });
+        showToast(`মাসিক বেতন ${formatCurrencyBn(newFee)} আপডেট করা হয়েছে!`);
+      });
+
+      // 10. Tuition Year Selector & Quick Month Click
+      document.getElementById('feeLedgerYearSelect').addEventListener('change', (e) => {
+        state.feeLedgerYear = Number(e.target.value);
+        const student = getActiveStudent();
+        if (student) renderTuitionSection(student);
+      });
+
+      document.getElementById('monthlyFeeStatusGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-quick-pay-month]');
+        if (!btn) return;
+        const student = getActiveStudent();
+        if (!student) return;
+
+        const m = Number(btn.dataset.quickPayMonth);
+        const y = Number(btn.dataset.quickPayYear);
+
+        document.getElementById('payMonthSelect').value = String(m);
+        document.getElementById('payYearSelect').value = String(y);
+
+        // Pre-fill remaining due for that month
+        const stats = computeTuitionStats(student, y);
+        const key = `${y}-${String(m + 1).padStart(2, '0')}`;
+        const alreadyPaid = stats.paidByMonthKey[key] || 0;
+        const remaining = stats.monthlyFee > 0 ? Math.max(0, stats.monthlyFee - alreadyPaid) : 0;
+        document.getElementById('payAmountInput').value = remaining > 0 ? remaining : (stats.monthlyFee || '');
+        document.getElementById('payAmountInput').focus();
+        showToast(`${BANGLA_MONTHS[m]} ${toBanglaDigits(y)} সিলেক্ট করা হয়েছে`);
+      });
+
+      // 11. Submit Payment / Money Receipt Form
+      document.getElementById('paymentReceiptForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const student = getActiveStudent();
+        if (!student) return;
+
+        const month = Number(document.getElementById('payMonthSelect').value);
+        const year = Number(document.getElementById('payYearSelect').value);
+        const amount = Number(document.getElementById('payAmountInput').value);
+        const date = document.getElementById('payDateInput').value;
+        const noteInput = document.getElementById('payNoteInput');
+        const note = noteInput.value.trim();
+
+        if (!amount || amount <= 0 || !date) return;
+
+        const newPayment = {
+          id: 'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          month,
+          year,
+          amount,
+          date,
+          note,
+          createdAt: Date.now()
+        };
+
+        state.feeLedgerYear = year;
+        document.getElementById('feeLedgerYearSelect').value = String(year);
+        noteInput.value = '';
+        document.getElementById('payAmountInput').value = '';
+
+        await persistStudent({
+          ...student,
+          payments: [...(student.payments || []), newPayment]
+        });
+        showToast(`${BANGLA_MONTHS[month]} মাসের ${formatCurrencyBn(amount)} জমা ও মানি রিসিট সেভ হয়েছে!`);
+      });
+
+      // 12. Money Receipt Actions (Copy WhatsApp Receipt / Delete Receipt)
+      document.getElementById('paymentHistoryContainer').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const student = getActiveStudent();
+        if (!student) return;
+
+        const action = btn.dataset.action;
+        const receiptId = btn.dataset.receiptId;
+        const payments = student.payments || [];
+        const target = payments.find(p => p.id === receiptId);
+        if (!target) return;
+
+        if (action === 'copy-receipt') {
+          const stats = computeTuitionStats(student, target.year);
+          const key = `${target.year}-${String(Number(target.month) + 1).padStart(2, '0')}`;
+          const totalMonthPaid = stats.paidByMonthKey[key] || 0;
+          const monthDue = stats.monthlyFee > 0 ? Math.max(0, stats.monthlyFee - totalMonthPaid) : 0;
+
+          const receiptText =
+            `🧾 *টিউশন ফি মানি রিসিট*\n` +
+            `👤 স্টুডেন্ট: ${student.name} (${student.studentClass})\n` +
+            `🗓️ মাসের নাম: ${BANGLA_MONTHS[Number(target.month)]}, ${toBanglaDigits(target.year)}\n` +
+            `💰 মাসিক নির্ধারিত ফি: ${formatCurrencyBn(stats.monthlyFee)}\n` +
+            `✅ জমা প্রদান: ${formatCurrencyBn(target.amount)}\n` +
+            `📅 জমার তারিখ: ${formatBanglaDate(target.date)}\n` +
+            `📌 এই মাসের বকেয়া: ${monthDue > 0 ? formatCurrencyBn(monthDue) : '০ টাকা (পরিশোধিত)'}\n` +
+            `📊 সর্বমোট বকেয়া: ${stats.totalDueAllTime > 0 ? formatCurrencyBn(stats.totalDueAllTime) : 'কোনো বকেয়া নেই'}` +
+            (target.note ? `\n📝 নোট: ${target.note}` : '');
+
+          copyTextFallback(receiptText, 'মানি রিসিট কপি হয়েছে! এখন WhatsApp-এ পেস্ট করুন');
+        } else if (action === 'delete-receipt') {
+          openConfirmModal(
+            'মানি রিসিট মুছে ফেলুন',
+            `আপনি কি নিশ্চিতভাবে ${BANGLA_MONTHS[Number(target.month)]} মাসের ${formatCurrencyBn(target.amount)} জমার রিসিটটি মুছে ফেলতে চান?`,
+            async () => {
+              const updatedPayments = payments.filter(p => p.id !== receiptId);
+              await persistStudent({ ...student, payments: updatedPayments });
+              showToast('মানি রিসিট মুছে ফেলা হয়েছে', 'warning');
+            }
+          );
+        }
+      });
+
+      // Initialize Storage
+      initStorage();
+    });
+  </script>
+</body>
+</html>
