@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>স্টুডেন্ট পড়া ও পরীক্ষা ট্র্যাকার | SSC & HSC</title>
+  <title>স্টুডেন্ট পড়া, পরীক্ষা ও টিউশন ট্র্যাকার</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
@@ -41,7 +41,6 @@
       background-color: #f8fafc;
       color: #0f172a;
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -67,367 +66,564 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
 
-  <!-- Top Navigation Header -->
+  <!-- Top Navigation Header with Compact + Student Trigger -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-200">
-          <i class="fa-solid fa-graduation-cap text-lg"></i>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
+          <i class="fa-solid fa-graduation-cap text-base sm:text-lg"></i>
         </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">স্টুডেন্ট পড়া ও পরীক্ষা ট্র্যাকার</h1>
-          <p class="text-xs text-slate-500 hidden sm:block">SSC ও HSC বিজ্ঞান বিভাগ (NCTB সিলেবাস)</p>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">স্টুডেন্ট ট্র্যাকার</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">পড়া, পরীক্ষা, উপস্থিতি ও টিউশন হিসাব</p>
         </div>
       </div>
 
-      <!-- Sync Status Badge -->
-      <div class="flex items-center gap-2">
-        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
-          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+      <!-- Right Controls: Sync Badge + Small "+ Student" Button -->
+      <div class="flex items-center gap-2 shrink-0 relative">
+        <span id="syncStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
           সংযুক্ত হচ্ছে...
         </span>
-      </div>
-    </div>
-  </header>
 
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <!-- Compact "+ স্টুডেন্ট" Dropdown Toggle Button -->
+        <button 
+          id="toggleAddStudentDropdownBtn" 
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-bold shadow-sm shadow-indigo-200 transition cursor-pointer"
+        >
+          <i class="fa-solid fa-user-plus text-xs"></i>
+          <span>+ স্টুডেন্ট</span>
+          <i id="addStudentChevron" class="fa-solid fa-chevron-down text-[10px] opacity-80 transition-transform"></i>
+        </button>
 
-    <!-- Top Control Bar: Add Student & Select Student -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      
-      <!-- Card 1: Add New Student -->
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
-        <div class="flex items-center gap-2 mb-3.5">
-          <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm">
-            <i class="fa-solid fa-user-plus"></i>
+        <!-- Compact Popover Dropdown Form for Adding Student -->
+        <div 
+          id="addStudentDropdownPanel" 
+          class="hidden absolute right-0 top-12 w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-2xl p-4 z-50"
+        >
+          <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-user-plus"></i>
+              </span>
+              <h3 class="text-sm font-bold text-slate-800">নতুন স্টুডেন্ট যোগ করুন</h3>
+            </div>
+            <button id="closeAddStudentDropdownBtn" type="button" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
           </div>
-          <h2 class="text-base font-bold text-slate-800">নতুন স্টুডেন্ট যোগ করুন</h2>
-        </div>
 
-        <form id="addStudentForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-5">
-            <label for="studentNameInput" class="block text-xs font-semibold text-slate-600 mb-1">স্টুডেন্টের নাম</label>
-            <input 
-              type="text" 
-              id="studentNameInput" 
-              placeholder="যেমন: তানভীর আহমেদ" 
-              required
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-            />
-          </div>
-          <div class="sm:col-span-4">
-            <label for="studentClassSelect" class="block text-xs font-semibold text-slate-600 mb-1">কোন শ্রেণিতে পড়ে</label>
-            <select 
-              id="studentClassSelect" 
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-            >
-              <option value="SSC">SSC (৯ম-১০ম শ্রেণি)</option>
-              <option value="HSC">HSC (একাদশ-দ্বাদশ শ্রেণি)</option>
-            </select>
-          </div>
-          <div class="sm:col-span-3 flex items-end">
+          <form id="addStudentForm" class="space-y-3">
+            <div>
+              <label for="studentNameInput" class="block text-xs font-semibold text-slate-600 mb-1">স্টুডেন্টের নাম</label>
+              <input 
+                type="text" 
+                id="studentNameInput" 
+                placeholder="যেমন: তানভীর আহমেদ" 
+                required
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="studentClassSelect" class="block text-xs font-semibold text-slate-600 mb-1">কোন শ্রেণি</label>
+                <select 
+                  id="studentClassSelect" 
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                >
+                  <option value="SSC">SSC (৯ম-১০ম)</option>
+                  <option value="HSC">HSC (১১শ-১২শ)</option>
+                </select>
+              </div>
+              <div>
+                <label for="studentFeeInput" class="block text-xs font-semibold text-slate-600 mb-1">মাসিক বেতন (৳)</label>
+                <input 
+                  type="number" 
+                  id="studentFeeInput" 
+                  placeholder="যেমন: ৩০০০" 
+                  min="0"
+                  step="50"
+                  required
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                />
+              </div>
+            </div>
+
             <button 
               type="submit" 
-              class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-sm shadow-indigo-200 transition flex items-center justify-center gap-1.5 cursor-pointer"
+              class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <i class="fa-solid fa-check"></i>
               <span>সেভ করুন</span>
             </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container (Ordered Strictly as Requested) -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- ========================================================= -->
+    <!-- STEP 1: SELECT ACTIVE STUDENT (স্টুডেন্ট নির্বাচন)         -->
+    <!-- ========================================================= -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-users"></i>
           </div>
-        </form>
+          <h2 class="text-sm sm:text-base font-bold text-slate-800">স্টুডেন্ট নির্বাচন করুন</h2>
+        </div>
+        <span id="totalStudentsBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">মোট: ০ জন</span>
       </div>
 
-      <!-- Card 2: Select Active Student -->
-      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-3.5">
-            <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
-                <i class="fa-solid fa-users"></i>
-              </div>
-              <h2 class="text-base font-bold text-slate-800">স্টুডেন্ট নির্বাচন করুন</h2>
-            </div>
-            <span id="totalStudentsBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">মোট: ০ জন</span>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <div class="relative flex-1">
-              <select 
-                id="activeStudentDropdown" 
-                class="w-full pl-3.5 pr-9 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition appearance-none cursor-pointer"
-              >
-                <option value="">-- কোনো স্টুডেন্ট নেই --</option>
-              </select>
-              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
-                <i class="fa-solid fa-chevron-down text-xs"></i>
-              </div>
-            </div>
-
-            <button 
-              id="deleteStudentBtn" 
-              type="button"
-              title="নির্বাচিত স্টুডেন্ট মুছুন"
-              class="hidden p-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 transition cursor-pointer"
-            >
-              <i class="fa-solid fa-trash-can text-sm"></i>
-            </button>
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <select 
+            id="activeStudentDropdown" 
+            class="w-full pl-3.5 pr-9 py-2.5 rounded-xl border border-slate-300 bg-slate-50/40 hover:bg-white text-sm sm:text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition appearance-none cursor-pointer"
+          >
+            <option value="">-- কোনো স্টুডেন্ট নেই --</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+            <i class="fa-solid fa-chevron-down text-xs"></i>
           </div>
         </div>
-        <p id="selectedStudentHelper" class="text-xs text-slate-500 mt-2.5">
-          তালিকা থেকে স্টুডেন্ট সিলেক্ট করলে নিচে তার পড়া, পরীক্ষা ও ক্যালেন্ডার দেখা যাবে।
-        </p>
+
+        <button 
+          id="deleteStudentBtn" 
+          type="button"
+          title="নির্বাচিত স্টুডেন্ট মুছুন"
+          class="hidden p-2.5 sm:px-3.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 transition cursor-pointer"
+        >
+          <i class="fa-solid fa-trash-can text-sm"></i>
+        </button>
       </div>
     </section>
 
     <!-- Empty State (Shown when no student exists) -->
-    <div id="emptyStateContainer" class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-      <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 text-2xl">
-        <i class="fa-solid fa-book-open-reader"></i>
+    <div id="emptyStateContainer" class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+        <i class="fa-solid fa-user-graduate"></i>
       </div>
-      <h3 class="text-lg font-bold text-slate-800 mb-1">এখনো কোনো স্টুডেন্ট যুক্ত করা হয়নি</h3>
-      <p class="text-sm text-slate-500 max-w-md mx-auto">
-        উপরের ফর্মে স্টুডেন্টের নাম এবং শ্রেণি (SSC বা HSC) লিখে <strong>"সেভ করুন"</strong> বাটনে ক্লিক করুন। সাথে সাথেই তার ড্যাশবোর্ড খুলে যাবে।
+      <h3 class="text-base sm:text-lg font-bold text-slate-800 mb-1">এখনো কোনো স্টুডেন্ট যুক্ত করা হয়নি</h3>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+        উপরে ডান কোণায় <strong>"+ স্টুডেন্ট"</strong> বাটনে ক্লিক করে স্টুডেন্টের নাম, শ্রেণি ও মাসিক বেতন লিখে সেভ করুন।
       </p>
     </div>
 
-    <!-- Active Student Workspace (2 Sections) -->
+    <!-- Active Student Workspace -->
     <div id="studentWorkspace" class="hidden space-y-6">
       
-      <!-- Student Active Banner -->
-      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-5 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div id="studentAvatar" class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 flex items-center justify-center text-xl font-bold text-white">
-            আ
+      <!-- ========================================================= -->
+      <!-- STEP 2: STUDENT DASHBOARD BANNER (স্টুডেন্ট ড্যাশবোর্ড)     -->
+      <!-- ========================================================= -->
+      <section class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-5 text-white shadow-md space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div id="studentAvatar" class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 flex items-center justify-center text-xl font-bold text-white shrink-0">
+              আ
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="activeStudentNameDisplay" class="text-lg sm:text-xl font-bold tracking-tight">স্টুডেন্টের নাম</h2>
+                <span id="activeStudentClassBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/30 border border-indigo-400/40 text-indigo-100">
+                  HSC বিজ্ঞান
+                </span>
+              </div>
+              <div class="flex items-center gap-2 mt-1 text-xs text-slate-300">
+                <span>নির্ধারিত মাসিক বেতন: <strong id="bannerMonthlyFeeDisplay" class="text-amber-300">৳ ০</strong></span>
+                <button id="editFeeQuickBtn" type="button" class="text-[11px] underline text-indigo-300 hover:text-white cursor-pointer">(পরিবর্তন)</button>
+              </div>
+            </div>
           </div>
+
+          <!-- Jump to Money Receipt Quick Pill -->
+          <a href="#tuitionSection" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-xs font-bold transition">
+            <i class="fa-solid fa-receipt"></i>
+            <span>মানি রিসিট ও হিসাব দেখুন</span>
+          </a>
+        </div>
+
+        <!-- 4 Summary Stat Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+            <p class="text-[11px] text-slate-300">এই মাসে পড়ানো</p>
+            <p id="bannerTaughtCount" class="text-base sm:text-lg font-bold text-emerald-300 mt-0.5">০ দিন</p>
+          </div>
+          <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+            <p class="text-[11px] text-slate-300">চলমান পড়া / পরীক্ষা</p>
+            <p class="text-base sm:text-lg font-bold text-sky-300 mt-0.5">
+              <span id="bannerStudyCount">০</span> / <span id="bannerExamCount" class="text-amber-300">০</span>
+            </p>
+          </div>
+          <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+            <p class="text-[11px] text-slate-300">মোট পরিশোধিত</p>
+            <p id="bannerTotalPaid" class="text-base sm:text-lg font-bold text-emerald-300 mt-0.5">৳ ০</p>
+          </div>
+          <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+            <p class="text-[11px] text-slate-300">মোট বকেয়া (বাকি)</p>
+            <p id="bannerTotalDue" class="text-base sm:text-lg font-bold text-rose-300 mt-0.5">৳ ০</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- STEP 3: STUDENT CALENDAR (স্টুডেন্ট ক্যালেন্ডার)            -->
+      <!-- ========================================================= -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm font-bold shadow-xs">
+              <i class="fa-solid fa-calendar-days"></i>
+            </span>
+            <div>
+              <h3 class="text-base font-bold text-slate-800">স্টুডেন্ট ক্যালেন্ডার (উপস্থিতি ও পরীক্ষা)</h3>
+              <p class="text-xs text-slate-500">যেই দিন পড়াবেন সেই তারিখে ক্লিক করে মার্ক করুন</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="monthTaughtSummary" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <i class="fa-solid fa-calendar-check"></i>
+              মোট পড়ানো: ০ দিন
+            </span>
+            <span id="monthExamSummary" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+              <i class="fa-solid fa-file-pen"></i>
+              পরীক্ষা: ০ টি
+            </span>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+          <!-- Calendar Month Controls -->
+          <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+            <button 
+              id="prevMonthBtn" 
+              type="button"
+              class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold shadow-2xs transition flex items-center gap-1 cursor-pointer"
+            >
+              <i class="fa-solid fa-chevron-left"></i>
+              <span>আগের মাস</span>
+            </button>
+
+            <div class="text-center">
+              <h4 id="currentMonthYearLabel" class="text-base sm:text-lg font-bold text-slate-900">ডিসেম্বর ২০২৬</h4>
+              <button id="goTodayBtn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">আজকের মাসে যান</button>
+            </div>
+
+            <button 
+              id="nextMonthBtn" 
+              type="button"
+              class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold shadow-2xs transition flex items-center gap-1 cursor-pointer"
+            >
+              <span>পরের মাস</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
+            <div class="flex flex-wrap items-center gap-4">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded-md bg-emerald-500 inline-block"></span>
+                <span class="font-medium">পড়ানো হয়েছে (ক্লিক করে অন/অফ)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300 text-[10px] font-bold">পরীক্ষা আছে</span>
+                <span class="font-medium">নির্ধারিত পরীক্ষা</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Days of Week Header -->
+          <div class="grid grid-cols-7 gap-1.5 text-center">
+            <div class="py-2 text-xs font-bold text-rose-600 bg-rose-50/70 rounded-lg">রবি</div>
+            <div class="py-2 text-xs font-bold text-slate-600 bg-slate-100/80 rounded-lg">সোম</div>
+            <div class="py-2 text-xs font-bold text-slate-600 bg-slate-100/80 rounded-lg">মঙ্গল</div>
+            <div class="py-2 text-xs font-bold text-slate-600 bg-slate-100/80 rounded-lg">বুধ</div>
+            <div class="py-2 text-xs font-bold text-slate-600 bg-slate-100/80 rounded-lg">বৃহঃ</div>
+            <div class="py-2 text-xs font-bold text-emerald-700 bg-emerald-50/70 rounded-lg">শুক্র</div>
+            <div class="py-2 text-xs font-bold text-slate-600 bg-slate-100/80 rounded-lg">শনি</div>
+          </div>
+
+          <!-- Calendar Grid Cells -->
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+
+          <!-- Upcoming Exams Strip -->
+          <div class="pt-3 border-t border-slate-200">
+            <div class="flex items-center gap-2 mb-2">
+              <i class="fa-solid fa-bell text-rose-500 text-sm"></i>
+              <h4 class="text-sm font-bold text-slate-800">নির্ধারিত পরীক্ষার সময়সূচি</h4>
+            </div>
+            <div id="upcomingExamsStrip" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- STEP 4: STUDY & EXAM ASSIGNMENT (পড়া ও পরীক্ষা দেওয়া)      -->
+      <!-- ========================================================= -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shadow-xs">
+              <i class="fa-solid fa-book-open"></i>
+            </span>
+            <div>
+              <h3 class="text-base font-bold text-slate-800">পড়া ও পরীক্ষার অ্যাসাইনমেন্ট</h3>
+              <p class="text-xs text-slate-500">সাবজেক্ট, অধ্যায় ও তারিখ নির্বাচন করে পড়া বা পরীক্ষা দিন</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Add Assignment Form -->
+          <form id="taskForm" class="lg:col-span-5 space-y-3.5">
+            <div>
+              <label for="subjectSelect" class="block text-xs font-semibold text-slate-700 mb-1">সাবজেক্ট নির্বাচন করুন</label>
+              <select id="subjectSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></select>
+            </div>
+
+            <div>
+              <label for="chapterSelect" class="block text-xs font-semibold text-slate-700 mb-1">অধ্যায় নির্বাচন করুন</label>
+              <select id="chapterSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="taskTypeSelect" class="block text-xs font-semibold text-slate-700 mb-1">ধরন (পড়া নাকি পরীক্ষা)</label>
+                <select id="taskTypeSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                  <option value="পড়া">📘 পড়া (Study)</option>
+                  <option value="পরীক্ষা">📝 পরীক্ষা (Exam)</option>
+                </select>
+              </div>
+
+              <div>
+                <label id="taskDateLabel" for="taskDateInput" class="block text-xs font-semibold text-slate-700 mb-1">পড়া জমা দেওয়ার তারিখ</label>
+                <input 
+                  type="date" 
+                  id="taskDateInput" 
+                  required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="taskDetailsInput" class="block text-xs font-semibold text-slate-700 mb-1">ডিটেইলস (কত থেকে কত পৃষ্ঠা / টপিক)</label>
+              <input 
+                type="text" 
+                id="taskDetailsInput" 
+                placeholder="যেমন: পৃষ্ঠা ১৫ - ২৮, অনুশীলনীর সৃজনশীল ১-৫" 
+                required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+              />
+            </div>
+
+            <button 
+              type="submit" 
+              class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-sm shadow-indigo-200 transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <i class="fa-solid fa-plus-circle"></i>
+              <span>অ্যাসাইনমেন্ট যুক্ত করুন</span>
+            </button>
+          </form>
+
+          <!-- Right: Task List -->
+          <div class="lg:col-span-7 border-t lg:border-t-0 lg:border-l border-slate-200 pt-4 lg:pt-0 lg:pl-6">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-sm font-bold text-slate-800">নির্ধারিত পড়া ও পরীক্ষার তালিকা</h4>
+              <div class="flex items-center gap-1 text-xs">
+                <button type="button" data-filter="ALL" class="task-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-indigo-100 text-indigo-700 cursor-pointer">সব</button>
+                <button type="button" data-filter="পড়া" class="task-filter-btn px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">পড়া</button>
+                <button type="button" data-filter="পরীক্ষা" class="task-filter-btn px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">পরীক্ষা</button>
+              </div>
+            </div>
+
+            <div id="taskListContainer" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- STEP 5: TUITION FEE & MONEY RECEIPT (বেতন ও মানি রিসিট)    -->
+      <!-- ========================================================= -->
+      <section id="tuitionSection" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 bg-gradient-to-r from-amber-50 via-orange-50/60 to-emerald-50/60 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-amber-600 text-white flex items-center justify-center text-sm font-bold shadow-xs">
+              <i class="fa-solid fa-money-bill-wave"></i>
+            </span>
+            <div>
+              <h3 class="text-base font-bold text-slate-800">টিউশন ফি ও মানি রিসিট হিসাব</h3>
+              <p class="text-xs text-slate-600">কোন মাসে কত টাকা দিল এবং কত টাকা বাকি আছে তার পূর্ণাঙ্গ হিসাব</p>
+            </div>
+          </div>
+
+          <!-- Year Selector for Monthly Ledger -->
+          <div class="flex items-center gap-2 self-start sm:self-center">
+            <label for="feeLedgerYearSelect" class="text-xs font-bold text-slate-600">সাল:</label>
+            <select id="feeLedgerYearSelect" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+            </select>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-6">
+          <!-- Monthly Fee Setting + Summary Boxes -->
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <!-- Monthly Fee Rate Box -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+              <span class="text-xs font-semibold text-slate-500">নির্ধারিত মাসিক ফি</span>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <strong id="ledgerMonthlyFeeRate" class="text-lg font-bold text-slate-900">৳ ০</strong>
+                <button id="openUpdateFeeModalBtn" type="button" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-bold text-indigo-600 cursor-pointer">
+                  <i class="fa-solid fa-pen"></i> এডিট
+                </button>
+              </div>
+            </div>
+
+            <!-- Total Paid Box -->
+            <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200">
+              <span class="text-xs font-semibold text-emerald-700">মোট জমা দিয়েছে</span>
+              <strong id="ledgerTotalPaid" class="block text-lg font-bold text-emerald-800 mt-1">৳ ০</strong>
+              <span id="ledgerPaidMonthsCount" class="text-[11px] text-emerald-700">০ টি মাস পরিশোধিত</span>
+            </div>
+
+            <!-- Partial / Due in Active Months Box -->
+            <div class="p-3.5 rounded-xl bg-rose-50/80 border border-rose-200">
+              <span class="text-xs font-semibold text-rose-700">মোট পাওনা / বকেয়া</span>
+              <strong id="ledgerTotalDue" class="block text-lg font-bold text-rose-800 mt-1">৳ ০</strong>
+              <span id="ledgerDueMonthsSummary" class="text-[11px] text-rose-700">বাকি হিসাব</span>
+            </div>
+
+            <!-- Selected Year Paid Box -->
+            <div class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200">
+              <span id="ledgerYearLabel" class="text-xs font-semibold text-indigo-700">২০২৬ সালে জমা</span>
+              <strong id="ledgerYearPaid" class="block text-lg font-bold text-indigo-900 mt-1">৳ ০</strong>
+              <span class="text-[11px] text-indigo-700">চলতি বছরের হিসাব</span>
+            </div>
+          </div>
+
+          <!-- 12-Month Payment Status Grid (Jan - Dec) -->
           <div>
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <h2 id="activeStudentNameDisplay" class="text-xl font-bold tracking-tight">স্টুডেন্টের নাম</h2>
-              <span id="activeStudentClassBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/30 border border-indigo-400/40 text-indigo-100">
-                HSC বিজ্ঞান
-              </span>
-            </div>
-            <p class="text-xs text-slate-300 mt-0.5">পড়া ও পরীক্ষার রুটিন এবং উপস্থিতি ক্যালেন্ডার</p>
-          </div>
-        </div>
-
-        <!-- Quick Stats Pills -->
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <div class="px-3.5 py-2 rounded-xl bg-white/10 border border-white/10 text-xs">
-            <span class="text-slate-300">চলমান পড়া:</span>
-            <strong id="bannerStudyCount" class="text-sky-300 text-sm ml-1">০</strong>
-          </div>
-          <div class="px-3.5 py-2 rounded-xl bg-white/10 border border-white/10 text-xs">
-            <span class="text-slate-300">নির্ধারিত পরীক্ষা:</span>
-            <strong id="bannerExamCount" class="text-amber-300 text-sm ml-1">০</strong>
-          </div>
-          <div class="px-3.5 py-2 rounded-xl bg-white/10 border border-white/10 text-xs">
-            <span class="text-slate-300">এই মাসে পড়ানো:</span>
-            <strong id="bannerTaughtCount" class="text-emerald-300 text-sm ml-1">০ দিন</strong>
-          </div>
-        </div>
-      </div>
-
-      <!-- Main 2-Section Grid -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        
-        <!-- ========================================================= -->
-        <!-- SECTION 1: STUDY & EXAM ASSIGNMENT (পড়া ও পরীক্ষা নির্ধারণ) -->
-        <!-- ========================================================= -->
-        <section class="xl:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-          <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shadow-xs">১</span>
-              <div>
-                <h3 class="text-base font-bold text-slate-800">পড়া ও পরীক্ষার অ্যাসাইনমেন্ট</h3>
-                <p class="text-xs text-slate-500">সাবজেক্ট, অধ্যায় ও পরীক্ষার তারিখ নির্ধারণ করুন</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <h4 class="text-sm font-bold text-slate-800">মাসভিত্তিক বেতন স্ট্যাটাস (ক্লিক করে দ্রুত এন্ট্রি করুন)</h4>
+              <div class="flex items-center gap-3 text-[11px] font-semibold">
+                <span class="inline-flex items-center gap-1 text-emerald-700"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500"></span> পরিশোধিত</span>
+                <span class="inline-flex items-center gap-1 text-amber-700"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400"></span> আংশিক বাকি</span>
+                <span class="inline-flex items-center gap-1 text-rose-700"><span class="w-2.5 h-2.5 rounded-xs bg-rose-200 border border-rose-400"></span> বাকি আছে</span>
               </div>
+            </div>
+            <div id="monthlyFeeStatusGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+              <!-- 12 months rendered dynamically -->
             </div>
           </div>
 
-          <div class="p-5 space-y-5">
-            <!-- Task Creation Form -->
-            <form id="taskForm" class="space-y-3.5">
-              <!-- Subject -->
-              <div>
-                <label for="subjectSelect" class="block text-xs font-semibold text-slate-700 mb-1">সাবজেক্ট নির্বাচন করুন</label>
-                <select id="subjectSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
-                </select>
+          <!-- Money Receipt Entry Form + Receipt History -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-slate-200">
+            <!-- Left: Add Payment / Money Receipt Form -->
+            <form id="paymentReceiptForm" class="lg:col-span-5 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/80 space-y-3.5">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-file-invoice-dollar text-amber-600"></i>
+                <h4 class="text-sm font-bold text-slate-800">নতুন টাকা জমার রিসিট তৈরি করুন</h4>
               </div>
 
-              <!-- Chapter -->
-              <div>
-                <label for="chapterSelect" class="block text-xs font-semibold text-slate-700 mb-1">অধ্যায় নির্বাচন করুন</label>
-                <select id="chapterSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
-                </select>
-              </div>
-
-              <!-- Type & Date Row -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label for="taskTypeSelect" class="block text-xs font-semibold text-slate-700 mb-1">ধরন (পড়া নাকি পরীক্ষা)</label>
-                  <select id="taskTypeSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
-                    <option value="পড়া">📘 পড়া (Study)</option>
-                    <option value="পরীক্ষা">📝 পরীক্ষা (Exam)</option>
+                  <label for="payMonthSelect" class="block text-xs font-semibold text-slate-700 mb-1">কোন মাসের বেতন</label>
+                  <select id="payMonthSelect" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="0">জানুয়ারি</option>
+                    <option value="1">ফেব্রুয়ারি</option>
+                    <option value="2">মার্চ</option>
+                    <option value="3">এপ্রিল</option>
+                    <option value="4">মে</option>
+                    <option value="5">জুন</option>
+                    <option value="6">জুলাই</option>
+                    <option value="7">আগস্ট</option>
+                    <option value="8">সেপ্টেম্বর</option>
+                    <option value="9">অক্টোবর</option>
+                    <option value="10">নভেম্বর</option>
+                    <option value="11">ডিসেম্বর</option>
                   </select>
                 </div>
 
                 <div>
-                  <label id="taskDateLabel" for="taskDateInput" class="block text-xs font-semibold text-slate-700 mb-1">পড়া জমা দেওয়ার তারিখ</label>
+                  <label for="payYearSelect" class="block text-xs font-semibold text-slate-700 mb-1">সাল</label>
+                  <select id="payYearSelect" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="payAmountInput" class="block text-xs font-semibold text-slate-700 mb-1">কত টাকা দিল (৳)</label>
+                  <input 
+                    type="number" 
+                    id="payAmountInput" 
+                    placeholder="যেমন: ৩০০০" 
+                    min="1"
+                    required
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+
+                <div>
+                  <label for="payDateInput" class="block text-xs font-semibold text-slate-700 mb-1">জমা দেওয়ার তারিখ</label>
                   <input 
                     type="date" 
-                    id="taskDateInput" 
+                    id="payDateInput" 
                     required
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 </div>
               </div>
 
-              <!-- Page Range / Details -->
               <div>
-                <label for="taskDetailsInput" class="block text-xs font-semibold text-slate-700 mb-1">ডিটেইলস (কত থেকে কত পৃষ্ঠা / টপিক)</label>
+                <label for="payNoteInput" class="block text-xs font-semibold text-slate-700 mb-1">নোট / মাধ্যম (ঐচ্ছিক)</label>
                 <input 
                   type="text" 
-                  id="taskDetailsInput" 
-                  placeholder="যেমন: পৃষ্ঠা ১৫ - ২৮, অনুশীলনীর সৃজনশীল ১-৫" 
-                  required
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                  id="payNoteInput" 
+                  placeholder="যেমন: নগদ / বিকাশ, আংশিক জমা" 
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
               </div>
 
               <button 
                 type="submit" 
-                class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-sm shadow-indigo-200 transition flex items-center justify-center gap-2 cursor-pointer"
+                class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
               >
-                <i class="fa-solid fa-plus-circle"></i>
-                <span>অ্যাসাইনমেন্ট যুক্ত করুন</span>
+                <i class="fa-solid fa-receipt"></i>
+                <span>টাকা জমা ও রিসিট সেভ করুন</span>
               </button>
             </form>
 
-            <!-- Divider -->
-            <div class="border-t border-slate-200 pt-4">
-              <div class="flex items-center justify-between mb-3">
-                <h4 class="text-sm font-bold text-slate-800">নির্ধারিত পড়া ও পরীক্ষার তালিকা</h4>
-                <div class="flex items-center gap-1 text-xs">
-                  <button type="button" data-filter="ALL" class="task-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-indigo-100 text-indigo-700 cursor-pointer">সব</button>
-                  <button type="button" data-filter="পড়া" class="task-filter-btn px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">পড়া</button>
-                  <button type="button" data-filter="পরীক্ষা" class="task-filter-btn px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">পরীক্ষা</button>
-                </div>
+            <!-- Right: Payment History / Money Receipts List -->
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-slate-800">মানি রিসিট ও লেনদেনের তালিকা</h4>
+                <span id="receiptCountBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">মোট: ০ টি</span>
               </div>
 
-              <!-- Task List Container -->
-              <div id="taskListContainer" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
-                <!-- Tasks rendered here -->
+              <div id="paymentHistoryContainer" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                <!-- Payment receipts rendered here -->
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- ========================================================= -->
-        <!-- SECTION 2: TEACHING ATTENDANCE & EXAM CALENDAR            -->
-        <!-- ========================================================= -->
-        <section class="xl:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-          <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm font-bold shadow-xs">২</span>
-              <div>
-                <h3 class="text-base font-bold text-slate-800">পড়ানোর দিন ও পরীক্ষার ক্যালেন্ডার</h3>
-                <p class="text-xs text-slate-500">যেই দিন পড়াবেন সেই তারিখে ক্লিক করে সিলেক্ট করুন</p>
-              </div>
-            </div>
-
-            <!-- Month Summary Counter Badge -->
-            <div class="flex items-center gap-2 flex-wrap">
-              <span id="monthTaughtSummary" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <i class="fa-solid fa-calendar-check"></i>
-                এই মাসে মোট পড়ানো হয়েছে: ০ দিন
-              </span>
-              <span id="monthExamSummary" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                <i class="fa-solid fa-file-pen"></i>
-                পরীক্ষা: ০ টি
-              </span>
-            </div>
-          </div>
-
-          <div class="p-5 space-y-4">
-            <!-- Calendar Header Controls -->
-            <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
-              <button 
-                id="prevMonthBtn" 
-                type="button"
-                class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold shadow-2xs transition flex items-center gap-1 cursor-pointer"
-              >
-                <i class="fa-solid fa-chevron-left"></i>
-                <span>আগের মাস</span>
-              </button>
-
-              <div class="text-center">
-                <h4 id="currentMonthYearLabel" class="text-base sm:text-lg font-bold text-slate-900">নভেম্বর ২০২৬</h4>
-                <button id="goTodayBtn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">আজকের মাসে যান</button>
-              </div>
-
-              <button 
-                id="nextMonthBtn" 
-                type="button"
-                class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold shadow-2xs transition flex items-center gap-1 cursor-pointer"
-              >
-                <span>পরের মাস</span>
-                <i class="fa-solid fa-chevron-right"></i>
-              </button>
-            </div>
-
-            <!-- Legend -->
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
-              <div class="flex flex-wrap items-center gap-4">
-                <div class="flex items-center gap-1.5">
-                  <span class="w-3.5 h-3.5 rounded-md bg-emerald-500 inline-block shadow-2xs"></span>
-                  <span class="font-medium">পড়ানো হয়েছে (ক্লিক করে অন/অফ করুন)</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300 text-[10px] font-bold">পরীক্ষা আছে</span>
-                  <span class="font-medium">নির্ধারিত পরীক্ষার তারিখ</span>
-                </div>
-              </div>
-              <span class="text-[11px] text-slate-400 hidden sm:inline">তারিখে ক্লিক করলেই অটোমেটিক সেভ হবে</span>
-            </div>
-
-            <!-- Days of Week Header -->
-            <div class="grid grid-cols-7 gap-1.5 text-center">
-              <div class="py-2 text-xs font-bold text-rose-600 bg-rose-50/70 rounded-lg">রবি</div>
-              <div class="py-2 text-xs font-bold text-slate-600 bg-slate-100/80 rounded-lg">সোম</div>
-              <div class="py-2 text-xs font-bold text-slate-600 bg-slate-100/80 rounded-lg">মঙ্গল</div>
-              <div class="py-2 text-xs font-bold text-slate-600 bg-slate-100/80 rounded-lg">বুধ</div>
-              <div class="py-2 text-xs font-bold text-slate-600 bg-slate-100/80 rounded-lg">বৃহঃ</div>
-              <div class="py-2 text-xs font-bold text-emerald-700 bg-emerald-50/70 rounded-lg">শুক্র</div>
-              <div class="py-2 text-xs font-bold text-slate-600 bg-slate-100/80 rounded-lg">শনি</div>
-            </div>
-
-            <!-- Calendar Grid Cells -->
-            <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
-              <!-- Dynamic dates generated here -->
-            </div>
-
-            <!-- Upcoming Exams Strip -->
-            <div class="mt-4 pt-4 border-t border-slate-200">
-              <div class="flex items-center gap-2 mb-2.5">
-                <i class="fa-solid fa-bell text-rose-500 text-sm"></i>
-                <h4 class="text-sm font-bold text-slate-800">আসন্ন পরীক্ষার সময়সূচি</h4>
-              </div>
-              <div id="upcomingExamsStrip" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <!-- Upcoming exams listed here -->
-              </div>
-            </div>
-          </div>
-        </section>
-
-      </div>
     </div>
   </main>
 
   <!-- Custom Toast Notification -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Custom Confirmation Modal (No browser confirm/alert) -->
+  <!-- Custom Confirmation Modal -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
       <div class="flex items-center gap-3 text-rose-600">
@@ -441,6 +637,35 @@
         <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer">বাতিল</button>
         <button id="confirmProceedBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 cursor-pointer">মুছে ফেলুন</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Update Monthly Fee Modal -->
+  <div id="updateFeeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">মাসিক বেতন পরিবর্তন করুন</h3>
+        <button id="closeFeeModalBtn" type="button" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="updateFeeForm" class="space-y-3">
+        <div>
+          <label for="newMonthlyFeeInput" class="block text-xs font-semibold text-slate-600 mb-1">নতুন মাসিক বেতনের পরিমাণ (টাকা)</label>
+          <input 
+            type="number" 
+            id="newMonthlyFeeInput" 
+            min="0" 
+            step="50" 
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancelFeeModalBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer">বাতিল</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 cursor-pointer">আপডেট করুন</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -661,6 +886,11 @@
       return String(input).replace(/\d/g, d => bnDigits[d]);
     }
 
+    function formatCurrencyBn(amount) {
+      const num = Number(amount) || 0;
+      return `৳ ${toBanglaDigits(num.toLocaleString('en-US'))}`;
+    }
+
     function formatDateKey(year, monthIndex, day) {
       const m = String(monthIndex + 1).padStart(2, '0');
       const d = String(day).padStart(2, '0');
@@ -674,6 +904,11 @@
       return `${toBanglaDigits(d)} ${BANGLA_MONTHS[m - 1]}, ${toBanglaDigits(y)}`;
     }
 
+    function getTodayDateKey() {
+      const dt = new Date();
+      return formatDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    }
+
     function getDefaultFutureDate(daysAhead = 3) {
       const dt = new Date();
       dt.setDate(dt.getDate() + daysAhead);
@@ -681,21 +916,22 @@
     }
 
     // =========================================================================
-    // 3. APPLICATION STATE & STORAGE ENGINE (FIRESTORE + LOCAL FALLBACK)
+    // 3. APPLICATION STATE & STORAGE ENGINE
     // =========================================================================
     let state = {
-      students: [], // Array of { id, name, studentClass, tasks: [], taughtDates: [], createdAt }
+      students: [], // { id, name, studentClass, monthlyFee, tasks: [], taughtDates: [], payments: [], createdAt }
       selectedStudentId: null,
       taskFilter: 'ALL',
       calYear: new Date().getFullYear(),
       calMonth: new Date().getMonth(),
+      feeLedgerYear: new Date().getFullYear(),
       useCloud: false,
       db: null,
       userId: null,
       appId: 'default-app-id'
     };
 
-    const LOCAL_BACKUP_KEY = 'student_tracker_backup_v1';
+    const LOCAL_BACKUP_KEY = 'student_tracker_backup_v2';
 
     function saveLocalBackup() {
       try {
@@ -710,11 +946,17 @@
 
     function loadLocalBackup() {
       try {
-        const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY) || localStorage.getItem('student_tracker_backup_v1');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.students)) {
-            state.students = parsed.students;
+            state.students = parsed.students.map(s => ({
+              monthlyFee: 0,
+              payments: [],
+              tasks: [],
+              taughtDates: [],
+              ...s
+            }));
             state.selectedStudentId = parsed.selectedStudentId || (state.students[0]?.id ?? null);
           }
         }
@@ -726,16 +968,15 @@
     function updateSyncBadge(mode) {
       const badge = document.getElementById('syncStatusBadge');
       if (mode === 'cloud') {
-        badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ক্লাউড সিঙ্ক চালু`;
+        badge.className = "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ক্লাউড সিঙ্ক`;
       } else {
-        badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200";
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-500"></span> অটো-সেভ চালু`;
+        badge.className = "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> অটো-সেভ`;
       }
     }
 
     async function initStorage() {
-      // Load local first for instant render
       loadLocalBackup();
       renderAll();
 
@@ -760,14 +1001,19 @@
             state.useCloud = true;
             updateSyncBadge('cloud');
 
-            // Listen to user's private students collection
             const studentsCol = collection(db, 'artifacts', state.appId, 'users', state.userId, 'students');
             onSnapshot(studentsCol, (snapshot) => {
               const cloudStudents = [];
               snapshot.forEach((docSnap) => {
-                cloudStudents.push({ id: docSnap.id, ...docSnap.data() });
+                cloudStudents.push({
+                  monthlyFee: 0,
+                  payments: [],
+                  tasks: [],
+                  taughtDates: [],
+                  id: docSnap.id,
+                  ...docSnap.data()
+                });
               });
-              // Sort in JS memory by createdAt ascending
               cloudStudents.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
               state.students = cloudStudents;
@@ -793,7 +1039,6 @@
     }
 
     async function persistStudent(studentObj) {
-      // Update in-memory list
       const idx = state.students.findIndex(s => s.id === studentObj.id);
       if (idx >= 0) {
         state.students[idx] = studentObj;
@@ -809,8 +1054,10 @@
           await setDoc(docRef, {
             name: studentObj.name,
             studentClass: studentObj.studentClass,
+            monthlyFee: Number(studentObj.monthlyFee) || 0,
             tasks: studentObj.tasks || [],
             taughtDates: studentObj.taughtDates || [],
+            payments: studentObj.payments || [],
             createdAt: studentObj.createdAt || Date.now()
           });
         } catch (e) {
@@ -889,7 +1136,7 @@
       };
     }
 
-    function copyTextFallback(text) {
+    function copyTextFallback(text, successMsg = 'মেসেজ কপি হয়েছে!') {
       const textarea = document.createElement('textarea');
       textarea.value = text;
       textarea.style.position = 'fixed';
@@ -898,556 +1145,8 @@
       textarea.select();
       try {
         document.execCommand('copy');
-        showToast('হোয়াটসঅ্যাপ মেসেজ কপি হয়েছে!');
+        showToast(successMsg);
       } catch (err) {
         showToast('কপি করা সম্ভব হয়নি', 'error');
       }
-      document.body.removeChild(textarea);
-    }
-
-    // =========================================================================
-    // 5. RENDERING ENGINE
-    // =========================================================================
-    function getActiveStudent() {
-      return state.students.find(s => s.id === state.selectedStudentId) || null;
-    }
-
-    function renderStudentDropdown() {
-      const dropdown = document.getElementById('activeStudentDropdown');
-      const deleteBtn = document.getElementById('deleteStudentBtn');
-      const totalBadge = document.getElementById('totalStudentsBadge');
-
-      totalBadge.textContent = `মোট: ${toBanglaDigits(state.students.length)} জন`;
-
-      if (state.students.length === 0) {
-        dropdown.innerHTML = `<option value="">-- কোনো স্টুডেন্ট নেই --</option>`;
-        deleteBtn.classList.add('hidden');
-        return;
-      }
-
-      deleteBtn.classList.remove('hidden');
-      dropdown.innerHTML = state.students.map(s => {
-        const selected = s.id === state.selectedStudentId ? 'selected' : '';
-        return `<option value="${s.id}" ${selected}>${s.name} (${s.studentClass} বিজ্ঞান)</option>`;
-      }).join('');
-    }
-
-    function populateSubjectsAndChapters(studentClass, preserveSelection = true) {
-      const subjectSelect = document.getElementById('subjectSelect');
-      const chapterSelect = document.getElementById('chapterSelect');
-      const classCurriculum = CURRICULUM[studentClass] || CURRICULUM.SSC;
-      const subjects = Object.keys(classCurriculum);
-
-      const prevSubject = preserveSelection ? subjectSelect.value : '';
-      subjectSelect.innerHTML = subjects.map(sub => `<option value="${sub}">${sub}</option>`).join('');
-
-      if (prevSubject && subjects.includes(prevSubject)) {
-        subjectSelect.value = prevSubject;
-      }
-
-      const selectedSub = subjectSelect.value;
-      const chapters = classCurriculum[selectedSub] || [];
-      const prevChapter = preserveSelection ? chapterSelect.value : '';
-
-      chapterSelect.innerHTML = chapters.map(ch => `<option value="${ch}">${ch}</option>`).join('');
-      if (prevChapter && chapters.includes(prevChapter)) {
-        chapterSelect.value = prevChapter;
-      }
-    }
-
-    function renderTaskList(student) {
-      const container = document.getElementById('taskListContainer');
-      let tasks = [...(student.tasks || [])];
-
-      // Filter
-      if (state.taskFilter !== 'ALL') {
-        tasks = tasks.filter(t => t.type === state.taskFilter);
-      }
-
-      // Sort: uncompleted first, then by date ascending
-      tasks.sort((a, b) => {
-        if (Boolean(a.completed) !== Boolean(b.completed)) {
-          return a.completed ? 1 : -1;
-        }
-        return (a.date || '').localeCompare(b.date || '');
-      });
-
-      if (tasks.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-8 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200">
-            <p class="text-xs font-medium text-slate-500">এই ক্যাটাগরিতে এখনো কোনো পড়া বা পরীক্ষা যুক্ত করা হয়নি।</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = tasks.map(task => {
-        const isExam = task.type === 'পরীক্ষা';
-        const badgeClass = isExam
-          ? 'bg-rose-100 text-rose-700 border-rose-200'
-          : 'bg-sky-100 text-sky-700 border-sky-200';
-        const iconClass = isExam ? 'fa-file-pen' : 'fa-book-open';
-        const cardOpacity = task.completed ? 'opacity-65 bg-slate-50' : 'bg-white';
-        const titleStrike = task.completed ? 'line-through text-slate-500' : 'text-slate-900';
-        const dateLabel = isExam ? 'পরীক্ষার তারিখ' : 'জমা দেওয়ার তারিখ';
-
-        return `
-          <div class="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 transition shadow-2xs ${cardOpacity}">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-start gap-2.5 min-w-0">
-                <button 
-                  type="button" 
-                  data-action="toggle-task" 
-                  data-task-id="${task.id}"
-                  title="${task.completed ? 'অসম্পূর্ণ হিসেবে মার্ক করুন' : 'সম্পন্ন হয়েছে মার্ক করুন'}"
-                  class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition cursor-pointer ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-indigo-500 bg-white'}"
-                >
-                  ${task.completed ? '<i class="fa-solid fa-check text-[11px]"></i>' : ''}
-                </button>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border ${badgeClass}">
-                      <i class="fa-solid ${iconClass} text-[10px]"></i>
-                      ${task.type}
-                    </span>
-                    <span class="text-xs font-bold text-indigo-700 truncate">${task.subject}</span>
-                  </div>
-                  <p class="text-sm font-bold mt-1 ${titleStrike}">${task.chapter}</p>
-                  <p class="text-xs text-slate-600 mt-0.5"><span class="font-semibold">ডিটেইলস:</span> ${task.details}</p>
-                  <div class="flex items-center gap-1.5 mt-1.5 text-[11px] font-semibold ${isExam ? 'text-rose-600' : 'text-slate-500'}">
-                    <i class="fa-regular fa-calendar"></i>
-                    <span>${dateLabel}: ${formatBanglaDate(task.date)}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="flex items-center gap-1 shrink-0">
-                <button 
-                  type="button" 
-                  data-action="copy-whatsapp" 
-                  data-task-id="${task.id}"
-                  title="WhatsApp-এ পাঠানোর জন্য কপি করুন"
-                  class="p-2 rounded-lg text-emerald-600 hover:bg-emerald-50 transition cursor-pointer"
-                >
-                  <i class="fa-brands fa-whatsapp text-base"></i>
-                </button>
-                <button 
-                  type="button" 
-                  data-action="delete-task" 
-                  data-task-id="${task.id}"
-                  title="মুছে ফেলুন"
-                  class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                >
-                  <i class="fa-solid fa-trash-can text-xs"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderCalendar(student) {
-      const grid = document.getElementById('calendarGrid');
-      const monthLabel = document.getElementById('currentMonthYearLabel');
-      const monthTaughtSummary = document.getElementById('monthTaughtSummary');
-      const monthExamSummary = document.getElementById('monthExamSummary');
-      const upcomingStrip = document.getElementById('upcomingExamsStrip');
-
-      const year = state.calYear;
-      const month = state.calMonth;
-
-      monthLabel.textContent = `${BANGLA_MONTHS[month]} ${toBanglaDigits(year)}`;
-
-      const taughtSet = new Set(student.taughtDates || []);
-      const examTasks = (student.tasks || []).filter(t => t.type === 'পরীক্ষা');
-
-      // Map exams by date string YYYY-MM-DD
-      const examsByDate = {};
-      examTasks.forEach(ex => {
-        if (!ex.date) return;
-        if (!examsByDate[ex.date]) examsByDate[ex.date] = [];
-        examsByDate[ex.date].push(ex);
-      });
-
-      const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0 = Sun
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const todayStr = formatDateKey(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
-
-      // Count taught & exams in currently viewed month
-      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
-      let taughtThisMonthCount = 0;
-      taughtSet.forEach(d => {
-        if (d.startsWith(monthPrefix)) taughtThisMonthCount++;
-      });
-
-      let examsThisMonthCount = 0;
-      Object.keys(examsByDate).forEach(d => {
-        if (d.startsWith(monthPrefix)) examsThisMonthCount += examsByDate[d].length;
-      });
-
-      monthTaughtSummary.innerHTML = `<i class="fa-solid fa-calendar-check"></i> এই মাসে মোট পড়ানো হয়েছে: ${toBanglaDigits(taughtThisMonthCount)} দিন`;
-      monthExamSummary.innerHTML = `<i class="fa-solid fa-file-pen"></i> পরীক্ষা: ${toBanglaDigits(examsThisMonthCount)} টি`;
-      document.getElementById('bannerTaughtCount').textContent = `${toBanglaDigits(taughtThisMonthCount)} দিন`;
-
-      let cellsHtml = '';
-
-      // Leading empty cells
-      for (let i = 0; i < firstDayOfMonth; i++) {
-        cellsHtml += `<div class="min-h-[74px] sm:min-h-[86px] rounded-xl bg-slate-50/50 border border-transparent"></div>`;
-      }
-
-      // Actual days
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dateKey = formatDateKey(year, month, day);
-        const isTaught = taughtSet.has(dateKey);
-        const dayExams = examsByDate[dateKey] || [];
-        const hasExam = dayExams.length > 0;
-        const isToday = dateKey === todayStr;
-
-        // Cell styling based on taught status and exam status
-        let cellBg = 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800';
-        if (isTaught && hasExam) {
-          cellBg = 'bg-emerald-500 border-emerald-600 text-white shadow-sm ring-2 ring-rose-400';
-        } else if (isTaught) {
-          cellBg = 'bg-emerald-500 hover:bg-emerald-600 border-emerald-600 text-white shadow-sm';
-        } else if (hasExam) {
-          cellBg = 'bg-rose-50/90 hover:bg-rose-100/80 border-rose-300 text-slate-900';
-        }
-
-        const todayRing = isToday && !isTaught ? 'ring-2 ring-indigo-500 ring-offset-1' : '';
-        const examTooltip = hasExam
-          ? dayExams.map(e => `${e.subject} (${e.chapter})`).join(' | ')
-          : '';
-
-        cellsHtml += `
-          <button
-            type="button"
-            data-date="${dateKey}"
-            title="${hasExam ? 'পরীক্ষা: ' + examTooltip + ' | ' : ''}পড়ানোর দিন মার্ক করতে ক্লিক করুন"
-            class="calendar-cell min-h-[74px] sm:min-h-[86px] p-1.5 sm:p-2 rounded-xl border flex flex-col justify-between text-left relative cursor-pointer ${cellBg} ${todayRing}"
-          >
-            <div class="w-full flex items-center justify-between">
-              <span class="text-sm sm:text-base font-bold leading-none ${isTaught ? 'text-white' : isToday ? 'text-indigo-600' : 'text-slate-800'}">
-                ${toBanglaDigits(day)}
-              </span>
-              ${isTaught ? '<i class="fa-solid fa-circle-check text-xs text-white/95"></i>' : ''}
-            </div>
-
-            <div class="w-full space-y-1 mt-1">
-              ${isTaught ? `
-                <div class="text-[10px] sm:text-[11px] font-bold leading-tight bg-black/15 px-1.5 py-0.5 rounded text-white truncate">
-                  পড়ানো হয়েছে
-                </div>
-              ` : ''}
-
-              ${hasExam ? `
-                <div class="text-[10px] sm:text-[11px] font-bold leading-tight px-1.5 py-0.5 rounded truncate ${isTaught ? 'bg-rose-600 text-white border border-rose-300' : 'bg-rose-600 text-white shadow-2xs'}">
-                  পরীক্ষা আছে
-                </div>
-                <div class="hidden sm:block text-[10px] leading-tight truncate font-medium ${isTaught ? 'text-emerald-50' : 'text-rose-700'}">
-                  ${dayExams[0].subject.split(' ')[0]}
-                </div>
-              ` : ''}
-            </div>
-          </button>
-        `;
-      }
-
-      grid.innerHTML = cellsHtml;
-
-      // Render Upcoming Exams Strip (all exams >= today or in current view)
-      const sortedExams = [...examTasks].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-      if (sortedExams.length === 0) {
-        upcomingStrip.innerHTML = `
-          <div class="col-span-full text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-            এই স্টুডেন্টের জন্য এখনো কোনো পরীক্ষার তারিখ নির্ধারণ করা হয়নি। বাম পাশের ফর্মে ধরন হিসেবে <strong>"পরীক্ষা"</strong> সিলেক্ট করে যোগ করলে এখানে এবং ক্যালেন্ডারে দেখাবে।
-          </div>
-        `;
-      } else {
-        upcomingStrip.innerHTML = sortedExams.map(ex => {
-          const isPast = ex.date < todayStr;
-          return `
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isPast ? 'bg-slate-50 border-slate-200 opacity-75' : 'bg-rose-50/70 border-rose-200'}">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded text-[11px] font-bold ${isPast ? 'bg-slate-200 text-slate-700' : 'bg-rose-600 text-white'}">
-                    ${formatBanglaDate(ex.date)}
-                  </span>
-                  <span class="text-xs font-bold text-slate-800 truncate">${ex.subject}</span>
-                </div>
-                <p class="text-xs text-slate-600 truncate mt-1">${ex.chapter} (${ex.details})</p>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-
-    function renderAll() {
-      renderStudentDropdown();
-      const student = getActiveStudent();
-      const emptyState = document.getElementById('emptyStateContainer');
-      const workspace = document.getElementById('studentWorkspace');
-
-      if (!student) {
-        emptyState.classList.remove('hidden');
-        workspace.classList.add('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-      workspace.classList.remove('hidden');
-
-      // Update student banner
-      document.getElementById('studentAvatar').textContent = student.name.trim().charAt(0) || 'S';
-      document.getElementById('activeStudentNameDisplay').textContent = student.name;
-      document.getElementById('activeStudentClassBadge').textContent = `${student.studentClass} বিজ্ঞান বিভাগ`;
-
-      const tasks = student.tasks || [];
-      const activeStudies = tasks.filter(t => t.type === 'পড়া' && !t.completed).length;
-      const activeExams = tasks.filter(t => t.type === 'পরীক্ষা' && !t.completed).length;
-
-      document.getElementById('bannerStudyCount').textContent = toBanglaDigits(activeStudies);
-      document.getElementById('bannerExamCount').textContent = toBanglaDigits(activeExams);
-
-      // Populate subjects/chapters for student's class
-      populateSubjectsAndChapters(student.studentClass, true);
-
-      // Render Section 1 & Section 2
-      renderTaskList(student);
-      renderCalendar(student);
-    }
-
-    // =========================================================================
-    // 6. EVENT LISTENERS
-    // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      // Set default date in form
-      document.getElementById('taskDateInput').value = getDefaultFutureDate(3);
-
-      // 1. Add Student Form
-      document.getElementById('addStudentForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const nameInput = document.getElementById('studentNameInput');
-        const classSelect = document.getElementById('studentClassSelect');
-        const name = nameInput.value.trim();
-        const studentClass = classSelect.value;
-
-        if (!name) return;
-
-        const newStudent = {
-          id: 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          name,
-          studentClass,
-          tasks: [],
-          taughtDates: [],
-          createdAt: Date.now()
-        };
-
-        state.selectedStudentId = newStudent.id;
-        nameInput.value = '';
-        await persistStudent(newStudent);
-        populateSubjectsAndChapters(newStudent.studentClass, false);
-        showToast(`${name} (${studentClass}) সফলভাবে সেভ হয়েছে!`);
-      });
-
-      // 2. Active Student Dropdown Change
-      document.getElementById('activeStudentDropdown').addEventListener('change', (e) => {
-        state.selectedStudentId = e.target.value || null;
-        saveLocalBackup();
-        const student = getActiveStudent();
-        if (student) {
-          populateSubjectsAndChapters(student.studentClass, false);
-        }
-        renderAll();
-      });
-
-      // 3. Delete Student Button
-      document.getElementById('deleteStudentBtn').addEventListener('click', () => {
-        const student = getActiveStudent();
-        if (!student) return;
-        openConfirmModal(
-          'স্টুডেন্ট মুছে ফেলুন',
-          `আপনি কি নিশ্চিতভাবে "${student.name}" এবং তার সব পড়া, পরীক্ষা ও ক্যালেন্ডার তথ্য মুছে ফেলতে চান?`,
-          async () => {
-            await removeStudentById(student.id);
-            showToast('স্টুডেন্টের তথ্য মুছে ফেলা হয়েছে', 'warning');
-          }
-        );
-      });
-
-      // 4. Subject Change -> Update Chapters
-      document.getElementById('subjectSelect').addEventListener('change', () => {
-        const student = getActiveStudent();
-        if (student) {
-          populateSubjectsAndChapters(student.studentClass, true);
-        }
-      });
-
-      // 5. Task Type Change -> Update Date Label Dynamically
-      document.getElementById('taskTypeSelect').addEventListener('change', (e) => {
-        const label = document.getElementById('taskDateLabel');
-        if (e.target.value === 'পরীক্ষা') {
-          label.textContent = 'পরীক্ষা নেওয়ার তারিখ';
-          label.classList.add('text-rose-700');
-        } else {
-          label.textContent = 'পড়া জমা দেওয়ার তারিখ';
-          label.classList.remove('text-rose-700');
-        }
-      });
-
-      // 6. Add Study/Exam Assignment Form
-      document.getElementById('taskForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const student = getActiveStudent();
-        if (!student) return;
-
-        const subject = document.getElementById('subjectSelect').value;
-        const chapter = document.getElementById('chapterSelect').value;
-        const type = document.getElementById('taskTypeSelect').value;
-        const date = document.getElementById('taskDateInput').value;
-        const detailsInput = document.getElementById('taskDetailsInput');
-        const details = detailsInput.value.trim();
-
-        if (!subject || !chapter || !date || !details) return;
-
-        const newTask = {
-          id: 'tsk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          subject,
-          chapter,
-          type,
-          date,
-          details,
-          completed: false,
-          createdAt: Date.now()
-        };
-
-        const updatedStudent = {
-          ...student,
-          tasks: [...(student.tasks || []), newTask]
-        };
-
-        // Jump calendar to the exam month if user scheduled an exam so they see it marked immediately
-        if (type === 'পরীক্ষা') {
-          const [y, m] = date.split('-').map(Number);
-          if (y && m) {
-            state.calYear = y;
-            state.calMonth = m - 1;
-          }
-        }
-
-        detailsInput.value = '';
-        await persistStudent(updatedStudent);
-        showToast(type === 'পরীক্ষা' ? 'পরীক্ষার তারিখ যুক্ত ও ক্যালেন্ডারে মার্ক করা হয়েছে!' : 'নতুন পড়া যুক্ত করা হয়েছে!');
-      });
-
-      // 7. Task Filter Buttons
-      document.querySelectorAll('.task-filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.taskFilter = btn.dataset.filter;
-          document.querySelectorAll('.task-filter-btn').forEach(b => {
-            if (b.dataset.filter === state.taskFilter) {
-              b.className = 'task-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-indigo-100 text-indigo-700 cursor-pointer';
-            } else {
-              b.className = 'task-filter-btn px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer';
-            }
-          });
-          const student = getActiveStudent();
-          if (student) renderTaskList(student);
-        });
-      });
-
-      // 8. Task List Actions (Toggle Complete, Copy WhatsApp, Delete)
-      document.getElementById('taskListContainer').addEventListener('click', async (e) => {
-        const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
-        const student = getActiveStudent();
-        if (!student) return;
-
-        const action = btn.dataset.action;
-        const taskId = btn.dataset.taskId;
-        const tasks = student.tasks || [];
-        const targetTask = tasks.find(t => t.id === taskId);
-        if (!targetTask) return;
-
-        if (action === 'toggle-task') {
-          const updatedTasks = tasks.map(t => t.id === taskId ? { ...t, completed: !t.completed } : t);
-          await persistStudent({ ...student, tasks: updatedTasks });
-          showToast(targetTask.completed ? 'পুনরায় চলমান তালিকায় নেওয়া হয়েছে' : 'সম্পন্ন হিসেবে মার্ক করা হয়েছে!');
-        } else if (action === 'copy-whatsapp') {
-          const header = targetTask.type === 'পরীক্ষা' ? '📝 *পরীক্ষার নোটিশ*' : '📘 *আজকের পড়া (Homework)*';
-          const dateLabel = targetTask.type === 'পরীক্ষা' ? 'পরীক্ষার তারিখ' : 'জমা দেওয়ার তারিখ';
-          const msg = `${header}\n👤 স্টুডেন্ট: ${student.name} (${student.studentClass})\n📚 বিষয়: ${targetTask.subject}\n📖 অধ্যায়: ${targetTask.chapter}\n📄 ডিটেইলস: ${targetTask.details}\n📅 ${dateLabel}: ${formatBanglaDate(targetTask.date)}`;
-          copyTextFallback(msg);
-        } else if (action === 'delete-task') {
-          const updatedTasks = tasks.filter(t => t.id !== taskId);
-          await persistStudent({ ...student, tasks: updatedTasks });
-          showToast('অ্যাসাইনমেন্ট মুছে ফেলা হয়েছে', 'warning');
-        }
-      });
-
-      // 9. Calendar Date Click -> Toggle Teaching Attendance Day
-      document.getElementById('calendarGrid').addEventListener('click', async (e) => {
-        const cell = e.target.closest('button[data-date]');
-        if (!cell) return;
-        const student = getActiveStudent();
-        if (!student) return;
-
-        const dateKey = cell.dataset.date;
-        const currentDates = new Set(student.taughtDates || []);
-        let added = false;
-
-        if (currentDates.has(dateKey)) {
-          currentDates.delete(dateKey);
-          added = false;
-        } else {
-          currentDates.add(dateKey);
-          added = true;
-        }
-
-        const updatedDates = Array.from(currentDates).sort();
-        await persistStudent({ ...student, taughtDates: updatedDates });
-        showToast(
-          added
-            ? `${formatBanglaDate(dateKey)} — পড়ানো হয়েছে হিসেবে সেভ হলো`
-            : `${formatBanglaDate(dateKey)} — সিলেকশন বাতিল করা হলো`,
-          added ? 'success' : 'warning'
-        );
-      });
-
-      // 10. Calendar Month Navigation
-      document.getElementById('prevMonthBtn').addEventListener('click', () => {
-        state.calMonth--;
-        if (state.calMonth < 0) {
-          state.calMonth = 11;
-          state.calYear--;
-        }
-        const student = getActiveStudent();
-        if (student) renderCalendar(student);
-      });
-
-      document.getElementById('nextMonthBtn').addEventListener('click', () => {
-        state.calMonth++;
-        if (state.calMonth > 11) {
-          state.calMonth = 0;
-          state.calYear++;
-        }
-        const student = getActiveStudent();
-        if (student) renderCalendar(student);
-      });
-
-      document.getElementById('goTodayBtn').addEventListener('click', () => {
-        const now = new Date();
-        state.calYear = now.getFullYear();
-        state.calMonth = now.getMonth();
-        const student = getActiveStudent();
-        if (student) renderCalendar(student);
-      });
-
-      // Initialize Storage & Data
-      initStorage();
-    });
-  </script>
-</body>
-</html>
+      document.body.removeChild
